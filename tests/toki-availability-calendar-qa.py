@@ -50,14 +50,19 @@ def main() -> None:
 
     today = date.today()
     manila_today = date.fromisoformat(__import__("datetime").datetime.now(ZoneInfo("Asia/Manila")).date().isoformat())
+    current_month = month_key(manila_today)
     future_days = [
         manila_today + timedelta(days=offset)
         for offset in range(1, 10)
-        if month_key(manila_today + timedelta(days=offset)) == month_key(manila_today)
+        if month_key(manila_today + timedelta(days=offset)) == current_month
     ]
-    assert len(future_days) >= 2, "Run this test with at least two remaining days in the current Manila month."
-    free_date, booked_date = future_days[0], future_days[1]
-    current_month = month_key(manila_today)
+    if len(future_days) >= 2:
+        free_date, booked_date = future_days[0], future_days[1]
+        test_month = current_month
+    else:
+        first_next = (manila_today.replace(day=1) + timedelta(days=32)).replace(day=1)
+        free_date, booked_date = first_next, first_next + timedelta(days=1)
+        test_month = month_key(first_next)
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler))
     thread = Thread(target=server.serve_forever, daemon=True)
@@ -89,11 +94,15 @@ def main() -> None:
                 if len(requests) == 1:
                     route.fulfill(status=503, content_type="application/json", headers=cors, body=json.dumps({"ok": False}))
                     return
-                if month == current_month:
+                if month == test_month:
                     bookings = [
                         {"date": booked_date.isoformat(), "start_time": "10:00:00", "end_time": "11:30:00"},
                         {"date": booked_date.isoformat(), "start_time": "14:00:00", "end_time": "15:00:00"},
                     ]
+                    if test_month != current_month:
+                        bookings.append({"date": month + "-15", "start_time": "09:00:00", "end_time": "10:00:00"})
+                elif month == current_month:
+                    bookings = []
                 else:
                     bookings = [
                         {"date": month + "-15", "start_time": "09:00:00", "end_time": "10:00:00"}
@@ -120,6 +129,14 @@ def main() -> None:
             assert page.locator("#availability-month").inner_text().lower().startswith(
                 __import__("datetime").datetime.now(ZoneInfo("Asia/Manila")).strftime("%B").lower()
             )
+            if test_month != current_month:
+                start_month = " ".join((page.locator("#availability-month").text_content() or "").split())
+                page.locator("#availability-next").click()
+                page.wait_for_function(
+                    "(month) => (document.querySelector('#availability-month')?.textContent || '').replace(/\\s+/g, ' ').trim() !== month",
+                    arg=start_month,
+                )
+                page.wait_for_function("() => document.querySelector('#availability-days')?.getAttribute('aria-busy') === 'false'")
             booked_button = page.locator(f'.calendar-day[data-date="{booked_date.isoformat()}"]')
             assert booked_button.is_enabled(), "Partially booked dates must remain selectable"
             assert booked_button.locator(".calendar-booking-count").inner_text() == "2"
@@ -138,12 +155,21 @@ def main() -> None:
 
             page.goto(base + "/index.html", wait_until="domcontentloaded")
             page.wait_for_function("() => document.querySelector('#availability-updated')?.textContent?.startsWith('UPDATED ')")
+            if test_month != current_month:
+                start_month = " ".join((page.locator("#availability-month").text_content() or "").split())
+                page.locator("#availability-next").click()
+                page.wait_for_function(
+                    "(month) => (document.querySelector('#availability-month')?.textContent || '').replace(/\\s+/g, ' ').trim() !== month",
+                    arg=start_month,
+                )
+                page.wait_for_function("() => document.querySelector('#availability-days')?.getAttribute('aria-busy') === 'false'")
 
             page.locator(f'.calendar-day[data-date="{free_date.isoformat()}"]').click()
             assert page.locator(f'.calendar-day[data-date="{free_date.isoformat()}"]').get_attribute("aria-pressed") == "true"
             assert "no confirmed time windows" in page.locator("#availability-booked-slot-list").inner_text().lower()
             page.locator("#availability-use-date").click()
             page.wait_for_function("location.pathname.endsWith('/booking.html')")
+            page.wait_for_load_state("domcontentloaded")
             assert page.locator('#inquiry-form input[name="preferred_date"]').input_value() == free_date.isoformat()
             assert "inquiry only" in page.locator("#form-status").inner_text().lower()
 
