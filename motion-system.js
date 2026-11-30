@@ -459,16 +459,16 @@
   function closeDialog(dialog, options = {}) {
     if (!dialog?.open || closingDialogs.has(dialog)) return Promise.resolve();
     closingDialogs.add(dialog);
-    const duration = options.duration ?? 150;
+    const duration = options.duration ?? 120;
     return Promise.all([
       animateOut(dialog, {
         duration,
         frames: [
           { opacity: 1, transform: "translateY(0) scale(1)" },
-          { opacity: 0, transform: "translateY(9px) scale(0.985)" }
+          { opacity: 0, transform: "translateY(6px) scale(0.95)" }
         ]
       }),
-      animateBackdropOut(dialog, Math.max(109, duration - 14))
+      animateBackdropOut(dialog, Math.max(96, duration - 12))
     ]).then(() => {
       if (dialog.open) dialog.close();
     }).finally(() => closingDialogs.delete(dialog));

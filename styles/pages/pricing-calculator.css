@@ -2,13 +2,13 @@
 .calculator-wrap {
   position: relative;
   overflow: hidden;
-  background: #0d0c0b;
-  border: 1px solid rgba(245, 242, 235, 0.16);
-  border-radius: 16px;
+  background: var(--c-ink);
+  border: 1px solid var(--c-line-ink);
+  border-radius: var(--r-panel);
   padding: clamp(28px, 4.5vw, 52px);
   margin: clamp(36px, 5vw, 64px) 0;
-  color: #f2eee7;
-  box-shadow: 0 24px 64px -24px rgba(0, 0, 0, 0.85);
+  color: var(--c-on-ink);
+  box-shadow: var(--shadow-dark);
 }
 .calculator-wrap .section-heading {
   margin-bottom: clamp(24px, 3.5vw, 40px);
@@ -42,10 +42,9 @@
   margin-bottom: 24px;
 }
 .calc-label {
-  font: 700 12.5px var(--c-mono, monospace);
+  font: 600 var(--step--1) var(--sans, "DM Sans", sans-serif);
   color: #f5f2eb;
-  letter-spacing: .1em;
-  text-transform: uppercase;
+  letter-spacing: .02em;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -119,13 +118,13 @@
   color: #ffffff;
 }
 .calc-summary-card {
-  background: #141213;
-  border: 1px solid rgba(195, 42, 57, 0.42);
-  border-radius: 12px;
+  background: var(--c-ink-2);
+  border: 1px solid oklch(0.538 0.184 18 / 0.42);
+  border-radius: var(--r-inner);
   padding: clamp(22px, 3.2vw, 34px);
   position: sticky;
   top: calc(var(--header-h, 72px) + 24px);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 16px 40px oklch(0 0 0 / 0.55);
 }
 .calc-summary-card h3 {
   font: 600 24px var(--serif, "Cormorant Garamond", serif);
@@ -158,6 +157,8 @@
   font-family: var(--c-mono, monospace);
   font-size: 13px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 .calc-total-row {
   display: flex;

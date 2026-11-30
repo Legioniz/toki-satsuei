@@ -32,8 +32,9 @@
       <h1 id="gate-title">Access Your Photographs</h1>
       <p>Enter the private delivery key provided by TOKI SATSUEI to open your private photo delivery. The key is entered here rather than placed in a shareable URL.</p>
       <form id="client-token-form">
-        <input type="password" id="client-token-input" class="admin-input" placeholder="Enter your private delivery key" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-label="Gallery access key">
-        <div id="client-token-error" role="alert" style="color:#f1a1a6;font-size:12px;margin-bottom:12px;display:none;"></div>
+        <label for="client-token-input" class="admin-field-label">Private delivery key</label>
+        <input type="password" id="client-token-input" class="admin-input" placeholder="Paste your private delivery key" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+        <div id="client-token-error" role="alert" style="color:var(--c-accent-soft);font-size:12px;margin-bottom:12px;display:none;"></div>
         <button type="submit" class="admin-btn" id="client-submit-token-btn">Open Private Gallery</button>
       </form>
     </section>
@@ -48,10 +49,10 @@
         </div>
         <div class="client-selection-summary">
           <div>
-            <span>SELECTED FAVORITES</span>
-            <div id="client-selected-count" style="font:600 18px var(--serif, serif);color:#f4f1ea;">0 photos</div>
+            <span>Selected favorites</span>
+            <div id="client-selected-count" class="tabular-nums" style="font:600 18px var(--serif, serif);color:var(--c-on-ink);">0 photos</div>
           </div>
-          <button type="button" class="admin-btn" id="client-submit-selection-btn" style="width:auto;min-height:36px;padding:0 16px;font-size:11px;">Save Favorites</button>
+          <button type="button" class="admin-btn" id="client-submit-selection-btn" style="width:auto;min-height:44px;padding:0 16px;font-size:12px;">Save Favorites</button>
         </div>
       </div>
 

@@ -857,6 +857,76 @@ preferredTime?.addEventListener("input",updateDateLimits);
 alternateDate?.addEventListener("change",updateDateLimits);
 contactMethod?.addEventListener("change",updateContactInput);
 
+// On-blur field validation that preserves input values and avoids layout shift
+form?.querySelectorAll("input:not([type=hidden]):not([type=checkbox]),select,textarea").forEach(field=>{
+  const ensureErrorNode=()=>{
+    const host=field.closest("label,.field-group,.booking-field")||field.parentElement;
+    if(!host)return null;
+    let node=host.querySelector(".field-error");
+    if(!node){
+      node=document.createElement("span");
+      node.className="field-error";
+      node.setAttribute("aria-live","polite");
+      host.appendChild(node);
+    }
+    if(!node.id)node.id=`err-${field.name||Math.random().toString(36).slice(2,8)}`;
+    field.setAttribute("aria-describedby",node.id);
+    return node;
+  };
+  const syncValidity=()=>{
+    const invalid=!field.checkValidity();
+    const host=field.closest("label,.field-group,.booking-field")||field.parentElement;
+    let node=host?.querySelector(".field-error")||null;
+    if(invalid){
+      node=ensureErrorNode();
+      if(!node)return;
+      field.setAttribute("aria-invalid","true");
+      node.textContent=field.validationMessage||"Please check this field.";
+    }else{
+      field.removeAttribute("aria-invalid");
+      if(node)node.textContent="";
+    }
+  };
+  field.addEventListener("blur",syncValidity);
+  field.addEventListener("input",()=>{if(field.getAttribute("aria-invalid")==="true")syncValidity();});
+});
+
+// Accessible toast notification with pause-on-hover and pause-on-focus
+let activeToastTimer=0;
+function showTokiToast(message,tone="info",duration=4200){
+  if(!message)return;
+  let toast=document.getElementById("toki-toast");
+  if(!toast){
+    toast=document.createElement("div");
+    toast.id="toki-toast";
+    toast.className="toki-toast";
+    toast.setAttribute("role","status");
+    toast.setAttribute("aria-live","polite");
+    toast.tabIndex=-1;
+    document.body.appendChild(toast);
+  }
+  toast.dataset.tone=tone;
+  toast.textContent=message;
+  toast.classList.add("is-visible");
+  let remaining=duration;
+  let startedAt=Date.now();
+  const scheduleDismiss=()=>{
+    window.clearTimeout(activeToastTimer);
+    startedAt=Date.now();
+    activeToastTimer=window.setTimeout(()=>toast.classList.remove("is-visible"),remaining);
+  };
+  const pauseDismiss=()=>{
+    window.clearTimeout(activeToastTimer);
+    remaining=Math.max(800,remaining-(Date.now()-startedAt));
+  };
+  toast.onmouseenter=pauseDismiss;
+  toast.onfocusin=pauseDismiss;
+  toast.onmouseleave=scheduleDismiss;
+  toast.onfocusout=scheduleDismiss;
+  scheduleDismiss();
+}
+window.TokiToast={show:showTokiToast};
+
 form?.addEventListener("submit",async event=>{
   event.preventDefault();
   if(!form||!bookingButton||form.dataset.submitting==="true")return;

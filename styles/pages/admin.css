@@ -13,7 +13,7 @@ body.admin-body{
   background:var(--admin-bg);
   color:var(--admin-text);
   font-family:var(--sans, "DM Sans", -apple-system, sans-serif);
-  min-height:100vh;
+  min-height:100dvh;
   margin:0;
   padding:0;
   display:flex;
@@ -268,8 +268,14 @@ body.admin-body{
   border:0;
   color:#9a9187;
   font-size:24px;
+  min-width:44px;
+  min-height:44px;
+  display:grid;
+  place-items:center;
+  border-radius:var(--r-1);
   cursor:pointer;
 }
+.admin-close-btn:hover{color:#fff}
 .admin-detail-grid{
   display:grid;
   grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
@@ -277,6 +283,7 @@ body.admin-body{
   margin-bottom:var(--s-4);
 }
 .admin-field-label{
+  display:block;
   font:700 11px var(--c-mono, monospace);
   color:var(--admin-subtext);
   letter-spacing:.1em;
@@ -284,5 +291,27 @@ body.admin-body{
 }
 .admin-field-val{
   font-size:14px;
-  color:#f4f1ea;
+  color:var(--c-on-ink);
+  font-variant-numeric:tabular-nums;
 }
+.admin-modal-title{margin-top:6px}
+.admin-notes-box{
+  background:#131110;
+  padding:10px;
+  border:1px solid var(--admin-card-border);
+  min-height:44px;
+  white-space:pre-wrap;
+}
+.admin-modal-section{
+  border-top:1px solid var(--admin-card-border);
+  padding-top:var(--s-4);
+  margin-top:var(--s-4);
+}
+.admin-modal-actions{
+  display:flex;
+  gap:12px;
+  justify-content:flex-end;
+  margin-top:var(--s-5);
+}
+.admin-btn-auto{width:auto;padding-inline:18px}
+.admin-textarea{min-height:80px;padding-block:10px}

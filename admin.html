@@ -116,7 +116,7 @@
         <div class="admin-modal-header">
           <div>
             <span class="admin-badge" id="modal-booking-ref">TOKI-000000</span>
-            <h3 id="modal-client-name" style="margin-top:6px;">Client Name</h3>
+            <h3 id="modal-client-name" class="admin-modal-title">Client Name</h3>
           </div>
           <button type="button" class="admin-close-btn" id="modal-close-btn" aria-label="Close modal">×</button>
         </div>
@@ -145,7 +145,7 @@
 
           <div style="margin-bottom:var(--s-4);">
             <div class="admin-field-label">Client Notes</div>
-            <div class="admin-field-val" id="modal-client-notes" style="background:#131110;padding:10px 14px;border:1px solid #2e2823;font-size:13px;line-height:1.6;"></div>
+            <div class="admin-field-val admin-notes-box" id="modal-client-notes"></div>
           </div>
 
           <hr style="border:0;border-top:1px solid var(--admin-card-border);margin:var(--s-4) 0;">
@@ -221,12 +221,12 @@
           <!-- Private Notes -->
           <div style="margin:var(--s-4) 0;">
             <label for="modal-admin-notes" class="admin-field-label">Private Administrative Remarks</label>
-            <textarea id="modal-admin-notes" class="admin-input" rows="3" style="min-height:80px;padding:10px 14px;" placeholder="Internal session notes, gear requirements, communication history..."></textarea>
+            <textarea id="modal-admin-notes" class="admin-input admin-textarea" rows="3" placeholder="Internal session notes, gear requirements, communication history..."></textarea>
           </div>
 
-          <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:var(--s-4);">
-            <button type="button" class="admin-btn admin-btn-secondary" id="modal-cancel-btn" style="width:auto;padding:0 20px;">Cancel</button>
-            <button type="submit" class="admin-btn" id="modal-save-btn" style="width:auto;padding:0 28px;">Save Changes</button>
+          <div class="admin-modal-actions">
+            <button type="button" class="admin-btn admin-btn-secondary admin-btn-auto" id="modal-cancel-btn">Cancel</button>
+            <button type="submit" class="admin-btn admin-btn-auto" id="modal-save-btn">Save Changes</button>
           </div>
         </form>
       </div>

@@ -6,11 +6,29 @@
 
 /* 1. Tokens */
 :root{
-  /* colour roles: paper 60% / ink 30% / accent 10% */
-  --c-paper:#f4f1ea; --c-paper-2:#e9e4da; --c-ink:#111110; --c-ink-2:#1a1918;
-  --c-text:#1c1a18; --c-text-2:#57514a; --c-on-ink:#f4f1ea; --c-on-ink-2:#bfb8ad;
-  --c-accent:#a31f2d; --c-accent-hi:#c32a39; --c-accent-soft:#e8828d;
-  --c-line:rgba(17,17,16,.14); --c-line-ink:rgba(244,241,234,.18);
+  /* colour roles (OKLCH perceptual palette: paper 60% / ink 30% / accent 10%) */
+  --c-paper:oklch(0.958 0.011 85);
+  --c-paper-2:oklch(0.919 0.014 82);
+  --c-paper-3:oklch(0.878 0.016 80);
+  --c-ink:oklch(0.178 0.002 85);
+  --c-ink-2:oklch(0.214 0.003 75);
+  --c-ink-3:oklch(0.252 0.004 70);
+  --c-text:oklch(0.219 0.005 70);
+  --c-text-2:oklch(0.435 0.015 68);
+  --c-on-ink:oklch(0.958 0.011 85);
+  --c-on-ink-2:oklch(0.785 0.016 78);
+  --c-on-ink-3:oklch(0.710 0.015 75);
+  --c-accent:oklch(0.478 0.168 18);
+  --c-accent-hi:oklch(0.538 0.184 18);
+  --c-accent-soft:oklch(0.735 0.125 14);
+  --c-accent-deep:oklch(0.265 0.088 18);
+  --c-success:oklch(0.54 0.13 150);
+  --c-success-soft:oklch(0.78 0.10 150);
+  --c-warn:oklch(0.68 0.14 75);
+  --c-line:oklch(0.178 0.002 85 / 0.14);
+  --c-line-strong:oklch(0.178 0.002 85 / 0.28);
+  --c-line-ink:oklch(0.958 0.011 85 / 0.18);
+  --c-line-ink-strong:oklch(0.958 0.011 85 / 0.30);
   /* fluid type scale, ratio 1.25 */
   --step--1:clamp(.8125rem,.79rem + .1vw,.875rem);
   --step-0:clamp(.9375rem,.9rem + .18vw,1.0625rem);
@@ -22,11 +40,17 @@
   --s-1:.25rem; --s-2:.5rem; --s-3:.75rem; --s-4:1rem; --s-5:1.5rem; --s-6:2rem; --s-7:3rem; --s-8:4rem;
   --section:clamp(4rem,3rem + 5vw,8rem);
   --gutter:max(clamp(1.25rem,5vw,4rem),env(safe-area-inset-left),env(safe-area-inset-right));
-  --r-1:2px; --r-2:6px;
-  --shadow-1:0 1px 2px rgba(17,17,16,.08),0 4px 12px rgba(17,17,16,.06);
-  --shadow-2:0 2px 4px rgba(17,17,16,.1),0 14px 32px rgba(17,17,16,.14);
-  /* motion */
-  --dur-1:81.6ms; --dur-2:149.6ms; --dur-3:244.8ms; --dur-4:408ms;
+  /* concentric radii: inner = max(2px, outer - padding) */
+  --r-1:2px; --r-2:6px; --r-panel:12px; --r-inner:6px; --r-pill:999px;
+  /* layered elevation shadows */
+  --shadow-1:0 1px 2px oklch(0.178 0.002 85 / 0.08),0 4px 12px oklch(0.178 0.002 85 / 0.06);
+  --shadow-2:0 2px 4px oklch(0.178 0.002 85 / 0.10),0 14px 32px oklch(0.178 0.002 85 / 0.14);
+  --shadow-dark:0 2px 6px oklch(0 0 0 / 0.35),0 18px 44px oklch(0 0 0 / 0.55);
+  /* motion: exits ~20% shorter than entrances */
+  --dur-1:82ms; --dur-2:150ms; --dur-3:200ms; --dur-4:320ms;
+  --dur-enter-fast:150ms; --dur-enter:200ms; --dur-enter-slow:320ms;
+  --dur-exit-fast:120ms; --dur-exit:160ms; --dur-exit-slow:256ms;
+  --stagger-row:30ms; --scale-press:0.97; --scale-popover:0.95;
   --ease-out:cubic-bezier(.22,1,.36,1); --ease-in:cubic-bezier(.64,0,.78,0); --ease-io:cubic-bezier(.65,0,.35,1);
   /* sizing */
   --tap:3rem; --header-h:4rem;
