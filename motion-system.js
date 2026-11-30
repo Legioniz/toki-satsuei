@@ -954,9 +954,10 @@
     window.addEventListener("scroll", () => {
       const currentY = Math.max(0, window.scrollY || 0);
       const previousEventY = headerLastEventY;
-      // Advance the event baseline only here. updateHeaderVisibility() also
-      // samples scrollY, but must not consume a direction change before the
-      // browser dispatches its native scroll event.
+      const previousObservedY = Math.max(previousEventY, headerPreviousY);
+      // Advance the event baseline only here. The animation-frame baseline is
+      // retained as a second sample in case layout or scroll anchoring moves
+      // the document between the last native event and this callback.
       headerLastEventY = currentY;
 
       // Restore the masthead synchronously at the document top. This keeps the
@@ -967,10 +968,14 @@
         headerDirectionDistance = 0;
         headerPreviousY = currentY;
         setHeaderVisible(true);
-      } else if (currentY < previousEventY && !heroOwnsViewport()) {
-        // Reveal on the first upward movement using the last native scroll
-        // event, not the animation-frame sample. This remains reliable when
-        // frames are coalesced or delayed under browser load.
+      } else if (currentY < previousObservedY && !heroOwnsViewport()) {
+        // Reveal on the first upward movement if either scroll sampler saw
+        // the previous, higher position. Discard a queued frame from the old
+        // direction so it cannot reapply the hidden state after this reveal.
+        if (headerFrame) {
+          cancelAnimationFrame(headerFrame);
+          headerFrame = 0;
+        }
         headerDirection = -1;
         headerDirectionDistance = 0;
         headerPreviousY = currentY;
