@@ -1,181 +1,130 @@
-# TOKI SATSUEI — Photography portfolio
+# TOKI SATSUEI
 
-The complete standalone TOKI SATSUEI website, kept separate from the Legioniz personal portfolio. A shared editorial design system keeps the homepage and archive visually consistent across screen sizes and orientations.
+**Capturing moments, preserving memories.**
 
-- **Official website:** https://legioniz.github.io/toki-satsuei/
-- **Secured Cloudflare Pages mirror:** https://toki-satsuei.pages.dev/
-- **Design principles:** [docs/DESIGN-PRINCIPLES.md](docs/DESIGN-PRINCIPLES.md) documents the usability, accessibility, and booking-integrity rules behind the site.
-- **Facebook:** https://www.facebook.com/tokisatsuiephotography/
-- **Instagram:** https://www.instagram.com/tokisatsuiephotography/
+TOKI SATSUEI is a small photography team based in Quezon City, Philippines. We offer cosplay, portrait, outdoor, event, and custom photography sessions with an emphasis on relaxed shoots and personal moments.
 
-## Included
+This README is a guide for visitors and clients. It explains what you can do on the website, how to request a session, what to expect after booking, and where to find the full policies.
 
-- Homepage, services, session guide, FAQs, and a dedicated online booking page
-- Public booking, payment, rescheduling, privacy, and photo-consent guidelines
-- Branded 404 page, `robots.txt`, and XML sitemap for search discovery
-- Responsive photo archive with search, category rails, and album viewer
-- Cinematic sketchbook art direction: darkroom imagery, contact-sheet galleries, pencil annotations, warm paper textures, and restrained motion
-- Shared responsive design system for layout, spacing, color grading, and visual consistency
-- Original TOKI SATSUEI brushstroke logo, upload-ready media folders, and automatic archive manifest generator
-- GitHub Pages as the canonical website, with a secured Cloudflare Pages mirror and responsive browser regression tests
+## Start here
 
-## Official GitHub Pages deployment and Cloudflare security mirror
+- **[Official TOKI SATSUEI website](https://legioniz.github.io/toki-satsuei/)**
+- [View session packages and estimate a price](https://legioniz.github.io/toki-satsuei/#sessions)
+- [Check the monthly availability calendar](https://legioniz.github.io/toki-satsuei/#availability)
+- [Send a booking request](https://legioniz.github.io/toki-satsuei/booking.html)
+- [Browse the public photo archive](https://legioniz.github.io/toki-satsuei/library.html)
+- [Read booking, payment, cancellation, and photo-consent policies](https://legioniz.github.io/toki-satsuei/policies.html)
+- [Open the private client gallery](https://legioniz.github.io/toki-satsuei/client-gallery.html)
+- [Facebook](https://www.facebook.com/tokisatsuiephotography/) · [Instagram](https://www.instagram.com/tokisatsuiephotography/)
 
-The official public website is **[https://legioniz.github.io/toki-satsuei/](https://legioniz.github.io/toki-satsuei/)**. On every verified `main` commit, the production workflow uploads the same allowlisted `dist/` artifact to GitHub Pages with the pinned `actions/configure-pages`, `actions/upload-pages-artifact`, and `actions/deploy-pages` actions. The repository's GitHub Pages site is the canonical origin used in page metadata, the sitemap, and public links.
+## What you can do on the website
 
-The workflow also deploys the identical verified artifact to **[https://toki-satsuei.pages.dev/](https://toki-satsuei.pages.dev/)** as a secured Cloudflare Pages mirror. The mirror is not the canonical URL; it exists to provide the full response-header and cache policy that GitHub Pages cannot configure.
+- **Explore the photography work.** View selected practice and detail studies on the homepage. The public archive is organised for future albums, with category browsing and album search when albums are available.
+- **Compare session options.** Review the listed duration, included edited photographs, and package details before making an inquiry.
+- **Estimate your session cost.** Use the price estimator to adjust the package, participant count, extra edited photographs, and additional time. The result is an estimate, not a final quotation.
+- **Check confirmed time windows.** The monthly calendar displays confirmed bookings in Philippine Time without showing client names, contact details, or locations. Select a date to review the displayed time windows and carry that date into a booking inquiry.
+- **Send a booking request.** Submit your preferred session, schedule, location, contact method, and creative notes through the booking page.
+- **Review the camera equipment.** The homepage includes photographs of the team's camera equipment and a link to a community-made interactive 3D reference.
+- **Access private photo delivery.** Clients who receive a private delivery key from TOKI SATSUEI can enter it on the client gallery page.
 
-**One-time GitHub setting:** before the first Actions deployment, open repository **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**. The workflow checks this setting and stops with a direct instruction if the repository is still using branch-based publishing. GitHub's Pages API requires repository administration permission to change this source; the workflow's normal `GITHUB_TOKEN` is not granted that permission.
+## Session packages
 
-The Cloudflare mirror deployment uses the following repository secrets under GitHub **Settings → Secrets and variables → Actions → Repository secrets**:
+The website currently lists these starting package rates:
 
-1. `CLOUDFLARE_API_TOKEN` — an account-scoped Cloudflare API token with **Cloudflare Pages: Edit/Write** permission.
-2. `CLOUDFLARE_ACCOUNT_ID` — the Cloudflare account ID that owns the Pages project.
+| Package | Rate | Duration | Included |
+| --- | ---: | ---: | --- |
+| **Quick Snap** | ₱200 | 15 minutes | 3 edited photos, selected unedited JPEGs, 1 character or outfit, basic colour grading |
+| **Toki Portraits** | ₱350 | 30 minutes | 6 edited photos, selected unedited JPEGs, multiple poses and compositions, basic adjustments |
+| **Signature Session** | ₱500 | 60 minutes | 10 edited photos, selected unedited JPEGs, more creative poses, individual adjustments |
+| **Duo Session** | ₱450 | 30 minutes | Up to 2 cosplayers, 6 edited photos, selected unedited JPEGs, individual and duo shots |
 
-The photography/font and brand/equipment import workflows explicitly dispatch this production workflow after they create a bot-authored asset commit. GitHub does not automatically start a new push-triggered workflow for commits made with `GITHUB_TOKEN`, so the explicit `workflow_dispatch` prevents the official site from remaining behind the repository's latest assets.
+**Other session types:** Outdoor sessions, event coverage, and custom requests are quoted according to the coverage and requirements discussed with you.
 
-Both deployments run only after the same build, security, browser, booking, Axe, Lighthouse, and fingerprint checks pass. The deploy job also rechecks that `main` still points to the verified commit before publishing.
+### Optional add-ons
 
-### Important GitHub Pages header limitation
+- Additional edited photograph: **₱30 each**
+- Additional 15 minutes: **₱75**
+- Additional participant beyond the package allowance: **₱50 each**
 
-GitHub Pages does not interpret the Cloudflare `_headers` file and does not let this repository define arbitrary HTTP response headers or route-specific cache rules. The official GitHub Pages build therefore receives a restrictive CSP meta fallback and a referrer-policy meta tag on all seven HTML pages, plus fingerprinted asset URLs. Those HTML controls do **not** replace response headers: the repository cannot set or guarantee HSTS, response CSP `frame-ancestors`, X-Frame-Options, X-Content-Type-Options, Permissions-Policy, `no-store`, or immutable Cache-Control on the `github.io` origin.
+The estimator uses the listed rates and add-ons to help with planning. Final pricing may change depending on the agreed scope, location, venue costs, travel outside Quezon City, and other requirements. Ask us to confirm the complete price in writing before paying or travelling.
 
-The Cloudflare Pages mirror parses the root `_headers` file and applies the full response-level policy. The deployment workflow verifies the official GitHub Pages URL for route availability, CSP/referrer meta fallbacks, and SHA-256 asset integrity; it separately verifies the Cloudflare mirror for the complete live response-header and cache contract. The workflow does not claim that Cloudflare's headers are present on the GitHub Pages origin.
+## How to book
 
-If full response-level headers are required on the *same canonical hostname*, the site needs a custom domain under your control with Cloudflare proxy/Pages in front. A repository cannot attach a Cloudflare Worker to GitHub's shared `github.io` domain.
+1. **Review the packages.** Choose the session that best matches your concept, number of participants, and preferred shoot duration. For outdoor, event, or custom coverage, message us so we can discuss the scope.
+2. **Check the availability calendar.** Review the confirmed time windows shown for your preferred date. An unmarked date only means that no confirmed booking is displayed; it is not a promise that the date is available.
+3. **Prepare your details.** Think about your preferred date and time, an alternative date, proposed location or event, participant count, and any concept or reference notes.
+4. **Complete the booking form.** Provide your name, selected session, schedule, location, preferred contact channel, contact details, and creative notes. Dates and times are entered in Philippine Time.
+5. **Keep your reference code.** After a request is successfully received, the website displays a booking reference. Keep it for your follow-up conversation.
+6. **Wait for our reply.** We aim to respond through your selected contact channel within **24–48 hours**. We will review the schedule and discuss any details that need clarification.
 
-Cloudflare Workers Builds remains enabled for main-branch production Worker builds. Its optional pull-request preview builds are disabled because the website is packaged and deployed through the GitHub Pages and Cloudflare Pages workflow above; the Worker preview command requires a separate Wrangler `previews` configuration that this static site does not use. Main-branch Worker builds use `wrangler.worker.jsonc` and `scripts/build_static_site.py --target worker` to create a dedicated `worker-dist/` directory from an explicit public-file allowlist, then fingerprint and verify its assets before Wrangler uploads them. The Worker asset directory contains only the seven public pages, generated CSS/JavaScript bundles, public `assets/`, and `media-library/`; repository-only content such as `.github/`, `tests/`, `scripts/`, and `supabase/` is excluded. The Pages-only `_headers` file is not copied into the Worker package. The Worker wrapper applies the same CSP, response-security headers, admin/client-gallery `no-store` policy, and fingerprint-aware immutable caching on the `workers.dev` mirror.
+### Important: a request is not a confirmed booking
 
-## Security headers, cache integrity, and origin config
+Submitting the form does **not** reserve a date, hold a time slot, or collect payment.
 
-One config file—`security-policy.json`—drives the CSP, security headers, and route cache rules across `_headers`, `worker.mjs`, and the HTML `<meta>` fallback in `scripts/fingerprint_assets.py`. Run `python scripts/sync_security_policy.py` after editing it, or `python scripts/sync_security_policy.py --check` to verify everything matches.
+For a paid session, confirmation requires all of the following:
+- You and TOKI SATSUEI agree in writing on the date, start time, session type, location, duration, deliverables, and final price.
+- The **20% reservation fee** based on the final agreed price is received and verified.
+- TOKI SATSUEI sends written confirmation of the booking.
 
-Canonical and mirror URLs (`legioniz.github.io/toki-satsuei/` and `toki-satsuei.pages.dev`) are centralized in `site-config.json`. When you are ready to point a custom domain at Cloudflare, you only need to update that file, `sitemap.xml`, and your Supabase/Turnstile allowlists.
+The reservation fee is deducted from the package total; it is not an extra charge. The remaining balance is due on or before the session. Free portfolio sessions do not require a reservation fee, but they still need written agreement and confirmation.
 
-During packaging, `scripts/fingerprint_assets.py` adds a 32-character SHA-256 prefix (`?v=...`) to every local CSS, JS, JSON, font, image, and media reference, then verifies every link before deployment.
+Payment instructions are sent privately through an official TOKI SATSUEI communication channel after the details and final price are agreed. Do not send payment to an account or contact that has not been confirmed through your official conversation.
 
-The root `_headers` file ships only in the Cloudflare Pages output. Cloudflare Pages turns it into real HTTP response headers (HSTS, `frame-ancestors`, clickjacking/MIME protection, `no-store` for `admin.html` and `client-gallery.html`, and one-year `immutable` caching for fingerprinted assets). GitHub Pages ignores `_headers`.
+## Schedule changes and cancellations
 
-After every production deploy, `tests/toki-live-site-security-qa.py` checks all seven pages on both origins—verifying routes, meta fallbacks, response headers on Cloudflare, and live SHA-256 digests.
+Please contact us as early as possible if you need to cancel, reschedule, change the location, or update the number of participants.
 
-### One-time origin verification
+- **More than 48 hours before the session:** You may choose a full refund of payments made or one free reschedule, subject to availability.
+- **Within 48 hours of the session:** The reservation fee is retained as the cancellation charge. If the full amount has already been paid, any amount above the reservation fee is refunded.
+- **Late arrival or no-show:** Please message us promptly if you are running late. If you have not arrived or contacted us within 15 minutes after the agreed start time, the session may be treated as a no-show and cancelled; the reservation fee will be retained. Late arrival may shorten the session.
+- **If TOKI SATSUEI cancels:** You may choose a full refund of payments made or reschedule without paying another reservation fee.
 
-The Turnstile hostname allowlist must include `legioniz.github.io` for the official site and `toki-satsuei.pages.dev` for the secured mirror. The Supabase `portfolio-submit` and `toki-calendar` Edge Functions allow the exact GitHub Pages origin as the primary origin and the Cloudflare Pages mirror as an additional exact origin; wildcard CORS is not used. For a future custom domain, add its exact origin to the Supabase Edge Function secret `PORTFOLIO_ADDITIONAL_ALLOWED_ORIGINS` (comma-separated), add that hostname to Turnstile, and update the origin checks. Turnstile still verifies the token hostname against the actual allowlisted request origin.
+Free portfolio sessions have no reservation fee. Repeated last-minute cancellations or no-shows may affect eligibility for future complimentary slots.
 
-## Add photos and videos
+For the complete terms, read the [booking and photo policies](https://legioniz.github.io/toki-satsuei/policies.html).
 
-Upload web-ready JPG, JPEG, PNG, WEBP, AVIF, GIF, MP4, or WEBM files into an album folder under `media-library/`.
+## Locations and session planning
 
-Example: `media-library/cosplay/november-convention-2026/portrait-001.jpg`
+Quezon City is our main service area. Transportation within Quezon City is included as stated in the session notes. Travel outside QC, venue access, permits, and venue-related costs are discussed before confirmation.
 
-The build scans those folders and generates `media-library.json` automatically. Do not upload private client-only files or camera RAW files to this public repository.
+You are welcome to suggest a location or ask us to discuss suitable options. Venue photography rules and entry requirements still apply. Outdoor plans may need to change because of weather, access restrictions, or safety concerns; we will discuss a practical alternative with you.
 
-## Local testing
+## Photo delivery
 
-Install the Python and Playwright dependencies once, then use the unified QA runner:
+Edited photographs and the selected unedited JPEGs included in your package are delivered digitally through a **private gallery link within 7 days after the session**. The exact deliverables and any agreed add-ons are confirmed during the booking conversation.
 
-```bash
-python -m pip install -r requirements-test.txt
-python -m playwright install --with-deps chromium webkit
+If your delivery link does not open, a file appears to be missing, or you need help with your delivery, contact us through the same official conversation used for your booking.
 
-python scripts/run_qa.py --fast      # syntax, security policy sync, CSS bundles, static build
-python scripts/run_qa.py --browser   # Playwright layout, motion, booking, and mobile checks
-python scripts/run_qa.py --all       # full local suite
-```
+### Using the private client gallery
 
-Pass `--live` to include live Supabase HTTP security checks.
+1. Open the [private client gallery](https://legioniz.github.io/toki-satsuei/client-gallery.html).
+2. Enter the private delivery key provided directly by TOKI SATSUEI. Do not post or share this key publicly.
+3. When photo previews are available, select the photographs you want to mark as favourites and choose **Save Favorites**.
+4. If the gallery confirms your access but no photo previews appear, contact TOKI SATSUEI through your official booking conversation to request your delivered photographs.
 
-## Booking, privacy, and image consent
+The private gallery is intended for client delivery. It is separate from the public photo archive.
 
-The public [booking and photo policies](https://legioniz.github.io/toki-satsuei/policies.html) describe how requests are reviewed, how prices and payment terms are agreed, how schedule changes are handled, how files are delivered, and how client photographs may be shared. The standalone `booking.html` page sends the details you choose to provide to a Supabase Edge Function, which stores them in the private `public.toki_booking_requests` table. Anonymous visitors cannot read or insert directly into that table; the server-side intake is rate-limited and the owner dashboard reads requests under administrator-only Row Level Security. New requests are not reservations, do not hold a date, and do not request payment. Booking administration is handled directly in the Supabase Dashboard. Use the read-only `public.toki_booking_inbox` view to inspect requests and edit the underlying `public.toki_booking_requests` table. No personal-portfolio dashboard is used for TOKI bookings. Client photographs are not added to the public portfolio without permission from the people featured.
+## Privacy, consent, and the public archive
 
-The site currently labels its existing gallery images as practice/detail studies. It does not claim to have a finished public cosplay or portrait client portfolio yet.
+- Client photographs are **not automatically public**. TOKI SATSUEI asks for permission before using recognisable client photographs in the public archive, social media, or promotional material.
+- You may decline public use of your photographs. This does not change your agreed session or delivery.
+- For anyone under 18, a parent or legal guardian must be involved in arranging the session and must approve any public sharing of identifiable photographs.
+- Only provide the personal details needed to plan your session. Do not include passwords, identity documents, payment credentials, or other sensitive information in the booking form.
 
-## Media and typography hosting
+**About the current portfolio:** The photographs currently shown on the homepage are practice and detail studies, not a finished cosplay or portrait client portfolio. The public archive is being built gradually; client albums will appear only when they are available and the people featured have given permission.
 
-The official TOKI SATSUEI brushstroke logo remains an unchanged local master under `assets/brand/`. The four approved public practice photographs are now hosted from this repository under `assets/photography/originals/`; their JPEG and WebP derivatives are served from the same origin at 480px, 960px, and source width. `assets/photography/manifest.json` records image dimensions, aspect ratios, alternative text, byte sizes, and SHA-256 checksums. The build and QA preserve the original JPEG masters byte-for-byte, keep the homepage hero eager-loaded with high fetch priority, and lazy-load below-the-fold gallery images. The gallery lightbox continues to open the untouched originals.
+For the full details, see the [booking, privacy, and photo-consent policies](https://legioniz.github.io/toki-satsuei/policies.html).
 
-Typography is self-hosted as local WOFF2 files under `assets/fonts/`, with SIL Open Font License files retained in `assets/fonts/licenses/`. The shared Cormorant Garamond, DM Sans, and Space Mono faces are included in each page bundle; Caveat is included only in the homepage/booking and 404 bundles. Production pages do not rely on `media.base44.com` or Google Fonts for these visual assets. Private client delivery photographs remain outside the public asset set.
+## Questions or special requests
 
-## Public monthly availability calendar
+For questions before booking, outdoor or event coverage, location suggestions, accessibility or safety considerations, or help with a booking or delivery, contact us through our official pages:
 
-The homepage includes a live monthly calendar backed by the separate `toki-calendar` Supabase Edge Function. The private owner queue stores the final `confirmed_date`, `confirmed_start_time`, and `confirmed_end_time` separately from the original preferred and alternate choices. A database check prevents a booking from entering `confirmed` status without a complete, valid time window, and a GiST exclusion constraint rejects overlapping confirmed sessions while allowing multiple bookings on the same date when their windows do not overlap. The public endpoint reads only the confirmed date and start/end times, applies an HMAC-derived per-network quota through the existing atomic quota function, and returns time windows without customer identity or private booking fields. Visitors can select a partially booked date to see its existing time windows and still send an inquiry for another time. The calendar supports a current-month shortcut, keyboard date movement, selected-date preview, explicit inquiry prefill, retry after network errors, automatic one-minute refresh, and Manila-local month rollover. Displayed times use Philippine time. An unmarked time window is not a guaranteed availability promise; all sessions still require written confirmation.
+- [Message TOKI SATSUEI on Facebook](https://www.facebook.com/tokisatsuiephotography/)
+- [Contact TOKI SATSUEI on Instagram](https://www.instagram.com/tokisatsuiephotography/)
 
-## Stylesheet source architecture
+Please wait for written confirmation of your complete session details before travelling to a venue or making a payment.
 
-Editable CSS lives under styles/. The shared design system is split into styles/tokens.css (design tokens and build-time breakpoint tokens), styles/base.css (typography, accessibility, and layout foundations), and styles/components.css (reusable controls and components). Cross-page legacy layers are grouped under styles/shared/; page-owned styling is under styles/pages/. The exact source order for each page is defined in scripts/build-css.py.
+---
 
-The builder expands named @custom-media breakpoints into ordinary browser @media queries, then generates the six committed toki-*.css bundles. Every page still requests exactly one stylesheet. Source modules are not loaded individually by visitors. See styles/README.md before changing source ownership or bundle order.
-
-The production workflow regenerates all six bundles from these source modules before running stylesheet QA and assembling the Pages/Workers artifacts. The static-site preflight then checks that the generated bundles are current. This prevents stale generated CSS from blocking packaging and ensures the deployed artifact reflects the checked-in source order. For local work, regenerate with `python scripts/build-css.py` before running `python scripts/build-css.py --check`.
-
-### Performance and accessibility checks
-
-The production verification pipeline runs axe-core against all seven packaged routes using WCAG 2.2 A/AA and best-practice rules. Critical and serious violations fail CI; moderate/minor findings and axe's manual-review items are retained in the JSON report. Lighthouse CI runs mobile audits for the same seven routes and stores HTML/JSON reports as a GitHub Actions artifact. Initial Lighthouse score and Core Web Vitals thresholds are warnings until stable baselines are established.
-
-The browser matrix adds mobile WebKit with an iPhone Safari user agent and mobile Chromium with an Android Chrome user agent. These are engine/viewport emulations, not physical iPhone or Android devices. The checks cover horizontal overflow and visible image decoding; actual-device Safari/Chrome validation remains a separate release QA activity.
-
-## Runtime integration map
-
-The site is delivered as seven static pages backed by unified bundled CSS (scripts/build-css.py), shared progressive motion/effects, and modular JavaScript controllers:
-
-| File | Used by | Responsibility |
-| --- | --- | --- |
-| `toki-home.css`, `toki-archive.css`, `toki-policies.css`, `toki-404.css`, `toki-admin.css`, `toki-client.css` | All pages | Validated page bundles compiled by scripts/build-css.py from the shared design-system modules, ordered cross-page layers in styles/shared/, and page-specific modules in styles/pages/ |
-| `motion-system.js` | Home, booking, archive, policies, admin, client gallery | Official-logo aperture intro, six reveal profiles, scroll-linked chapter rails and bounded image parallax, pointer tilt, shutter feedback, menu, and dialog helpers |
-| `site.js` | Home, booking, archive, and policies | Navigation, page progress, interactive pricing calculator + booking sheet synchronization, Web Audio feedback, and Supabase intake relay |
-| `styles/pages/availability.css` + `availability.js` | `index.html` | Public monthly calendar, confirmed-date feed, Manila month rollover, inquiry prefill, and minute refresh |
-| `site.js` + `booking.html` | Dedicated desktop/mobile booking form, secure request submission, and cross-page package, calculator, and calendar prefill |
-| `library.js` | `library.html` | Archive filters, search, media manifest, and album viewer |
-| `admin.js` + `admin.html` | Studio operations console | Authenticated booking inbox management, pricing/add-ons inspection, confirmation windows, and token generation |
-| `client-gallery.js` + `client-gallery.html` | Private client gallery | Token-gated photo delivery and client favorite selection |
-| `media-library.json` + `media-library/` | `library.html` | Generated archive index and uploaded media |
-
-Scripts load with `defer` in dependency order: shared motion first, shared page behavior second, and page-specific behavior last. Controllers are scoped so local declarations cannot collide. The archive manifest separates image, video, and total-media counts; the interface labels the combined count as items instead of treating videos as photographs. Every HTML asset reference, bundle checksum, test runner entry in `.github/workflows/deploy.yml`, and backend migration stays synchronized and is verified by `tests/toki-asset-integration-qa.py` and `tests/toki-css-bundle-qa.py`. Empty category folders under `media-library/` are intentional upload shelves, not unused assets.
-
-
-## Booking form human verification
-
-The booking form uses Cloudflare Turnstile with the `toki_booking` action. Its allowed hostnames must include `legioniz.github.io` for the official website and `toki-satsuei.pages.dev` for the secured mirror (plus any explicitly configured custom domain). The browser sends the short-lived challenge token to the `portfolio-submit` Edge Function; Supabase verifies it with Cloudflare Siteverify before a booking is stored. Missing, invalid, expired, incorrectly scoped, or unverifiable booking tokens are rejected. TOKI booking verification fails closed when its dedicated server-side secret is not configured. The shared personal portfolio keeps its existing `TURNSTILE_SECRET_KEY` for inquiry and comment challenges.
-
-### One-time owner setup
-
-1. Configure the Cloudflare Turnstile widget to allow `legioniz.github.io` and `toki-satsuei.pages.dev`, plus any explicitly configured production custom domain.
-2. Keep the site key in the public form markup in `booking.html`; it is designed to be public.
-3. In Supabase **Edge Functions → Secrets**, add `TOKI_TURNSTILE_SECRET_KEY` with the secret that matches the TOKI sitekey. Do not overwrite the existing `TURNSTILE_SECRET_KEY`; it is reserved for the personal portfolio's inquiry/comment widget.
-4. After the new secret is saved, deploy the updated `portfolio-submit` Edge Function.
-5. Live CI requires missing-token rejection by default; no additional GitHub variable is needed.
-
-## Private booking email notifications
-
-Supabase is the sole source of truth for TOKI booking records. New inquiries are written to the private `public.toki_booking_requests` table by the `portfolio-submit` Edge Function. Booking status, confirmation dates, and exact confirmed start/end times are managed in Supabase. There is no Google Sheets synchronization or external booking spreadsheet.
-
-The existing optional Make.com integration is for administrative email notification only. After a booking has been saved, the Edge Function can send its details to a private Make Custom Webhook, which may send an alert through the owner's connected Gmail account. A Make or Gmail failure does not roll back a saved booking and does not alter the booking status.
-
-### One-time owner setup
-
-1. In Make, create a scenario with **Webhooks → Custom webhook**.
-2. Add **Gmail → Send an Email**, connect the owner's Google account, and map the incoming fields from the webhook's `booking` object.
-3. Keep the scenario private. Enable API Key authentication on the webhook when available and configure the matching key in the request header.
-4. In Supabase **Edge Functions → Secrets**, configure `TOKI_EMAIL_WEBHOOK_URL` and, when API Key authentication is enabled, `TOKI_EMAIL_WEBHOOK_API_KEY`.
-5. Run a test from Make and verify that the notification arrives. Separately verify that the booking record appears in Supabase.
-
-Never put webhook URLs, API keys, Supabase secret/service-role keys, or Turnstile secret keys in website JavaScript, a public repository, screenshots, or public documents. Keep these values in Supabase Edge Function secrets. The browser-side Supabase publishable key is intentionally public and is protected by the database's Row Level Security policies.
-
-Make's default webhook response is HTTP 200 with plain-text `Accepted`. That means the notification was queued, not that Gmail delivered the email. Check the Make scenario execution history when diagnosing notification failures. Supabase remains the authoritative booking store.
-
-The source of the intake function is tracked at `supabase/functions/portfolio-submit/index.ts`. It is shared with the main portfolio backend; the TOKI email-notification call runs only for `kind: "toki_booking"` requests.
-
-
-## Motion and transition system
-
-The motion implementation has one runtime source of truth: motion-system.js, its core stylesheet styles/shared/motion-system.css, and shared refinements in styles/shared/motion-refinements.css and styles/shared/global-motion.css. Scroll scenes receive a single active focal state, section progress, and bounded image parallax through the shared runtime. The active chapter marker is decorative and does not carry essential information.
-
-Cross-document view transitions progressively enhance supported browsers and preserve the masthead as a shared visual element. They do not replace normal navigation. Reduced-motion preferences disable the page transition and scroll-linked effects; constrained devices also skip continuous grain and ambient overlay work.
-
-Edit the source stylesheets, then run `python scripts/build-css.py` to regenerate all six `toki-*.css` page bundles. Do not hand-edit generated bundles. The scroll-motion browser QA checks each page—including the 404 page—for runtime integration, scene behavior, responsive overflow, reduced-motion parity, and current asset references.
-
-
-### Client delivery portal
-
-The client portal validates delivery keys and opens the private delivery URL configured by the studio. The destination must use HTTPS; the portal does not depend on a particular third-party storage provider. It does not display practice images as client photographs. An in-page proofing grid remains hidden until a real, server-provided photo manifest is connected to the delivery record. Access keys are entered into the password field and are not accepted in query strings.
+*Customer guide last reviewed: 1 December 2026.*  
+*Published package rates and policies may be updated. The details agreed in writing for your confirmed session take priority, subject to applicable law.*
