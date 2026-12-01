@@ -33,11 +33,15 @@ email_pattern = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNO
 assert email_pattern.search(edge) is None
 assert email_pattern.search(site) is None
 
-# Current public documentation must accurately describe the Make.com workflow.
-assert "Booking administration is handled directly in the Supabase Dashboard" in readme
-assert "private Make Custom Webhook" in readme
-assert "There is no Google Sheets synchronization" in readme
-assert "Never put webhook URLs, API keys" in readme
+# The public README is a customer guide, not an administrator or infrastructure manual.
+# Keep internal notification providers, webhook details, and backend administration out of it.
+assert "How to book" in readme
+assert "a request is not a confirmed booking" in readme
+assert "private Make Custom Webhook" not in readme
+assert "TOKI_EMAIL_WEBHOOK_URL" not in readme
+assert "TOKI_EMAIL_WEBHOOK_API_KEY" not in readme
+assert "Booking administration is handled directly in the Supabase Dashboard" not in readme
+assert "There is no Google Sheets synchronization" not in readme
 assert "private Supabase booking table" in policy
 assert "Supabase is the only record we use to track booking requests and their status" in policy
 assert "Cloudflare Turnstile" in policy
