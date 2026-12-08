@@ -84,6 +84,11 @@
           <button type="button" class="admin-pill" data-status="declined">Declined</button>
           <button type="button" class="admin-pill" data-status="cancelled">Cancelled</button>
         </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto;">
+          <span id="admin-sync-status" style="font:400 11px/1.2 var(--c-mono, monospace);color:var(--admin-subtext);">Auto-sync 15s</span>
+          <button type="button" id="admin-sync-btn" class="admin-btn admin-btn-secondary admin-btn-auto" style="min-height:34px;padding:0 12px;font-size:11px;">Sync Now</button>
+          <button type="button" id="admin-new-booking-btn" class="admin-btn admin-btn-auto" style="min-height:34px;padding:0 14px;font-size:11px;">+ New Booking</button>
+        </div>
       </div>
 
       <!-- Bookings Table -->
@@ -146,6 +151,63 @@
           <div style="margin-bottom:var(--s-4);">
             <div class="admin-field-label">Client Notes</div>
             <div class="admin-field-val admin-notes-box" id="modal-client-notes"></div>
+          </div>
+
+          <!-- Editable Client & Session Values -->
+          <h4 style="font:500 20px var(--serif, 'Cormorant Garamond', serif);color:#f4f1ea;margin:0 0 12px;">Client &amp; Session Details (Editable)</h4>
+          <div class="admin-detail-grid">
+            <div>
+              <label for="modal-edit-name" class="admin-field-label">Client Name</label>
+              <input type="text" id="modal-edit-name" class="admin-input" maxlength="100" required>
+            </div>
+            <div>
+              <label for="modal-edit-session" class="admin-field-label">Session Package</label>
+              <select id="modal-edit-session" class="admin-input">
+                <option value="Quick Snap">Quick Snap</option>
+                <option value="Toki Portraits">Toki Portraits</option>
+                <option value="Signature Session">Signature Session</option>
+                <option value="Duo Session">Duo Session</option>
+                <option value="Outdoor session">Outdoor session</option>
+                <option value="Event coverage">Event coverage</option>
+                <option value="Custom session">Custom session</option>
+              </select>
+            </div>
+            <div>
+              <label for="modal-edit-contact-method" class="admin-field-label">Contact Channel</label>
+              <select id="modal-edit-contact-method" class="admin-input">
+                <option value="email">Email</option>
+                <option value="instagram">Instagram</option>
+                <option value="facebook">Facebook Messenger</option>
+              </select>
+            </div>
+            <div>
+              <label for="modal-edit-contact-value" class="admin-field-label">Contact Handle / Email</label>
+              <input type="text" id="modal-edit-contact-value" class="admin-input" maxlength="254" required>
+            </div>
+            <div>
+              <label for="modal-edit-client-email" class="admin-field-label">Optional Client Email (For Updates)</label>
+              <input type="email" id="modal-edit-client-email" class="admin-input" maxlength="254" placeholder="Optional email address">
+            </div>
+            <div>
+              <label for="modal-edit-participants" class="admin-field-label">Participants</label>
+              <input type="number" id="modal-edit-participants" class="admin-input" min="1" max="12" value="1" required>
+            </div>
+            <div>
+              <label for="modal-edit-preferred-date" class="admin-field-label">Requested Date</label>
+              <input type="date" id="modal-edit-preferred-date" class="admin-input" required>
+            </div>
+            <div>
+              <label for="modal-edit-preferred-time" class="admin-field-label">Requested Time (HH:MM)</label>
+              <input type="time" id="modal-edit-preferred-time" class="admin-input" required>
+            </div>
+            <div style="grid-column:1/-1;">
+              <label for="modal-edit-location" class="admin-field-label">Location or Event</label>
+              <input type="text" id="modal-edit-location" class="admin-input" maxlength="200" required>
+            </div>
+            <div style="grid-column:1/-1;">
+              <label for="modal-edit-notes" class="admin-field-label">Client Creative Notes</label>
+              <textarea id="modal-edit-notes" class="admin-input admin-textarea" rows="2" maxlength="2000" placeholder="Session notes..."></textarea>
+            </div>
           </div>
 
           <hr style="border:0;border-top:1px solid var(--admin-card-border);margin:var(--s-4) 0;">
@@ -230,6 +292,7 @@
           </div>
 
           <div class="admin-modal-actions">
+            <button type="button" class="admin-btn admin-btn-secondary admin-btn-auto" id="modal-delete-btn" style="margin-right:auto;border-color:rgba(223,104,113,0.45);color:#f1a1a6;">Delete Booking</button>
             <button type="button" class="admin-btn admin-btn-secondary admin-btn-auto" id="modal-cancel-btn">Cancel</button>
             <button type="submit" class="admin-btn admin-btn-auto" id="modal-save-btn">Save Changes</button>
           </div>

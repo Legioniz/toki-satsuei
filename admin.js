@@ -18,6 +18,9 @@
   const searchInput = document.querySelector("#admin-search-input");
   const filterPills = document.querySelectorAll(".admin-pill");
   const bookingTbody = document.querySelector("#admin-booking-tbody");
+  const syncStatusEl = document.querySelector("#admin-sync-status");
+  const syncNowBtn = document.querySelector("#admin-sync-btn");
+  const newBookingBtn = document.querySelector("#admin-new-booking-btn");
 
   // Metrics
   const metricTotal = document.querySelector("#metric-total");
@@ -39,6 +42,16 @@
   const modalRequestedDateTime = document.querySelector("#modal-requested-datetime");
   const modalParticipantsLocation = document.querySelector("#modal-participants-location");
   const modalClientNotes = document.querySelector("#modal-client-notes");
+  const modalEditName = document.querySelector("#modal-edit-name");
+  const modalEditSession = document.querySelector("#modal-edit-session");
+  const modalEditContactMethod = document.querySelector("#modal-edit-contact-method");
+  const modalEditContactValue = document.querySelector("#modal-edit-contact-value");
+  const modalEditClientEmail = document.querySelector("#modal-edit-client-email");
+  const modalEditParticipants = document.querySelector("#modal-edit-participants");
+  const modalEditPreferredDate = document.querySelector("#modal-edit-preferred-date");
+  const modalEditPreferredTime = document.querySelector("#modal-edit-preferred-time");
+  const modalEditLocation = document.querySelector("#modal-edit-location");
+  const modalEditNotes = document.querySelector("#modal-edit-notes");
   const modalStatusSelect = document.querySelector("#modal-status-select");
   const modalStatusReason = document.querySelector("#modal-status-reason");
   const modalConfirmedDate = document.querySelector("#modal-confirmed-date");
@@ -62,8 +75,11 @@
   let modalReturnFocus = null;
   let bodyOverflowBeforeModal = "";
   let saveInFlight = false;
+  let autoSyncTimer = null;
   const modalSaveBtn = document.querySelector("#modal-save-btn");
+  const modalDeleteBtn = document.querySelector("#modal-delete-btn");
   const ADMIN_IDLE_TIMEOUT_MS = 20 * 60 * 1000;
+  const AUTO_SYNC_INTERVAL_MS = 15000;
 
   // Helper: headers for authenticated requests
   function getAuthHeaders() {
@@ -97,7 +113,9 @@
 
   function showAuth() {
     if (adminIdleTimer) window.clearTimeout(adminIdleTimer);
+    if (autoSyncTimer) window.clearInterval(autoSyncTimer);
     adminIdleTimer = null;
+    autoSyncTimer = null;
     currentSession = null;
     sessionStorage.removeItem("toki_admin_session");
     authSection.hidden = false;
@@ -121,13 +139,24 @@
 
   ["pointerdown", "keydown", "touchstart"].forEach((eventName) => document.addEventListener(eventName, scheduleAdminIdleLogout, { passive: true }));
 
+  function startAutoSync() {
+    if (autoSyncTimer) window.clearInterval(autoSyncTimer);
+    autoSyncTimer = window.setInterval(() => {
+      if (!currentSession?.access_token) return;
+      if (document.visibilityState !== "visible") return;
+      if (!modal?.hidden || saveInFlight) return;
+      void loadBookings(true);
+    }, AUTO_SYNC_INTERVAL_MS);
+  }
+
   function showDashboard() {
     scheduleAdminIdleLogout();
     authSection.hidden = true;
     dashboardSection.hidden = false;
     userNav.hidden = false;
     userEmailDisplay.textContent = currentSession?.user?.email || "Admin";
-    loadBookings();
+    loadBookings(false);
+    startAutoSync();
   }
 
   // Auth: Login
@@ -167,8 +196,11 @@
   logoutBtn?.addEventListener("click", () => { void logoutAdminSession(); });
 
   // Fetch Bookings
-  async function loadBookings() {
-    bookingTbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--admin-subtext);">Fetching booking inbox...</td></tr>`;
+  async function loadBookings(silent = false) {
+    if (!silent) {
+      bookingTbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--admin-subtext);">Fetching booking inbox...</td></tr>`;
+    }
+    if (syncStatusEl) syncStatusEl.textContent = "Syncing…";
     try {
       const res = await fetch(SUPABASE_URL + "/rest/v1/toki_booking_requests?select=*&order=created_at.desc", {
         headers: getAuthHeaders()
@@ -184,10 +216,19 @@
 
       allBookings = await res.json();
       renderDashboard();
+      if (syncStatusEl) {
+        const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        syncStatusEl.textContent = `Synced ${now} · Auto 15s`;
+      }
     } catch (err) {
-      bookingTbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:28px;color:#f1a1a6;">Failed to load bookings. Please check authorization policies.</td></tr>`;
+      if (syncStatusEl) syncStatusEl.textContent = "Sync error — retry";
+      if (!silent) {
+        bookingTbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:28px;color:#f1a1a6;">Failed to load bookings. Please check authorization policies.</td></tr>`;
+      }
     }
   }
+
+  syncNowBtn?.addEventListener("click", () => { void loadBookings(false); });
 
   function renderDashboard() {
     updateMetrics();
@@ -284,41 +325,74 @@
     renderTable();
   });
 
-  // Modal Open
+  function generateReferenceCode() {
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    const bytes = new Uint8Array(8);
+    crypto.getRandomValues(bytes);
+    let code = "TOKI-";
+    for (let i = 0; i < 8; i += 1) code += chars[bytes[i] % chars.length];
+    return code;
+  }
+
+  // Modal Open (Edit or Create)
   function openBookingModal(b) {
-    modalBookingId.value = b.id;
-    modalBookingRef.textContent = b.reference_code || "TOKI-";
-    modalClientName.textContent = b.name || "Client";
-    modalContactInfo.textContent = `${b.contact_method || "Contact"}: ${b.contact_value || "Not provided"}${b.client_email && b.contact_method !== "email" ? ` · Email: ${b.client_email}` : ""}`;
-    modalSessionType.textContent = (b.session_type || "Session") + formatSessionAddons(b);
-    modalRequestedDateTime.textContent = `${b.preferred_date || "Unscheduled"} at ${b.preferred_time || "TBD"}${b.alternate_date ? ` (Alt: ${b.alternate_date})` : ""}`;
-    modalParticipantsLocation.textContent = `${b.participants || 1} participant(s) at ${b.location || "Quezon City"}`;
-    modalClientNotes.textContent = b.notes || "No additional notes provided.";
+    const isCreate = !b;
+    modalBookingId.value = isCreate ? "" : b.id;
+    modalBookingRef.textContent = isCreate ? "NEW BOOKING" : (b.reference_code || "TOKI-");
+    modalClientName.textContent = isCreate ? "Create Booking Record" : (b.name || "Client");
+    modalContactInfo.textContent = isCreate ? "New Supabase record" : `${b.contact_method || "Contact"}: ${b.contact_value || "Not provided"}${b.client_email && b.contact_method !== "email" ? ` · Email: ${b.client_email}` : ""}`;
+    modalSessionType.textContent = isCreate ? "Select package below" : ((b.session_type || "Session") + formatSessionAddons(b));
+    modalRequestedDateTime.textContent = isCreate ? "Set date & time below" : (`${b.preferred_date || "Unscheduled"} at ${b.preferred_time || "TBD"}${b.alternate_date ? ` (Alt: ${b.alternate_date})` : ""}`);
+    modalParticipantsLocation.textContent = isCreate ? "Set participants & location below" : (`${b.participants || 1} participant(s) at ${b.location || "Quezon City"}`);
+    modalClientNotes.textContent = isCreate ? "Enter notes in the editable field below." : (b.notes || "No additional notes provided.");
 
-    modalStatusSelect.value = b.status || "new";
-    modalConfirmedDate.value = b.confirmed_date || "";
-    modalStartTime.value = b.confirmed_start_time ? b.confirmed_start_time.slice(0, 8) : "";
-    modalEndTime.value = b.confirmed_end_time ? b.confirmed_end_time.slice(0, 8) : "";
+    if (modalEditName) modalEditName.value = isCreate ? "" : (b.name || "");
+    if (modalEditSession) modalEditSession.value = isCreate ? "Toki Portraits" : (b.session_type || "Toki Portraits");
+    if (modalEditContactMethod) modalEditContactMethod.value = isCreate ? "email" : (b.contact_method || "email");
+    if (modalEditContactValue) modalEditContactValue.value = isCreate ? "" : (b.contact_value || "");
+    if (modalEditClientEmail) modalEditClientEmail.value = isCreate ? "" : (b.client_email || "");
+    if (modalEditParticipants) modalEditParticipants.value = isCreate ? "1" : String(b.participants || 1);
+    if (modalEditPreferredDate) modalEditPreferredDate.value = isCreate ? new Date().toISOString().slice(0, 10) : (b.preferred_date || "");
+    if (modalEditPreferredTime) modalEditPreferredTime.value = isCreate ? "14:00" : (b.preferred_time ? String(b.preferred_time).slice(0, 5) : "14:00");
+    if (modalEditLocation) modalEditLocation.value = isCreate ? "Quezon City" : (b.location || "");
+    if (modalEditNotes) modalEditNotes.value = isCreate ? "" : (b.notes || "");
 
-    modalTotalPrice.value = b.total_price ? Number(b.total_price).toFixed(2) : "";
-    modalReservationFee.value = b.reservation_fee ? Number(b.reservation_fee).toFixed(2) : "";
-    modalReservationPaid.checked = Boolean(b.reservation_fee_paid);
-    modalBalancePaid.checked = Boolean(b.balance_paid);
+    modalStatusSelect.value = isCreate ? "new" : (b.status || "new");
+    modalConfirmedDate.value = isCreate ? "" : (b.confirmed_date || "");
+    modalStartTime.value = (!isCreate && b.confirmed_start_time) ? b.confirmed_start_time.slice(0, 8) : "";
+    modalEndTime.value = (!isCreate && b.confirmed_end_time) ? b.confirmed_end_time.slice(0, 8) : "";
 
-    modalDeliveryUrl.value = b.delivery_folder_url || "";
+    modalTotalPrice.value = (!isCreate && b.total_price) ? Number(b.total_price).toFixed(2) : "";
+    modalReservationFee.value = (!isCreate && b.reservation_fee) ? Number(b.reservation_fee).toFixed(2) : "";
+    modalReservationPaid.checked = isCreate ? false : Boolean(b.reservation_fee_paid);
+    modalBalancePaid.checked = isCreate ? false : Boolean(b.balance_paid);
+
+    modalDeliveryUrl.value = isCreate ? "" : (b.delivery_folder_url || "");
     modalDeliveryToken.value = "";
-    modalDeliveryToken.dataset.hasToken = String(Boolean(b.delivery_token_hash));
-    modalDeliveryToken.dataset.currentStatus = b.delivery_status || "pending";
-    modalDeliveryToken.placeholder = b.delivery_token_hash ? "Saved key cannot be viewed. Generate a new key to rotate it." : "Generate a new private key";
-    if (modalStatusReason) modalStatusReason.value = b.status_reason || "";
-    modalAdminNotes.value = b.admin_notes || "";
+    modalDeliveryToken.dataset.hasToken = isCreate ? "false" : String(Boolean(b.delivery_token_hash));
+    modalDeliveryToken.dataset.currentStatus = isCreate ? "pending" : (b.delivery_status || "pending");
+    modalDeliveryToken.placeholder = (!isCreate && b.delivery_token_hash) ? "Saved key cannot be viewed. Generate a new key to rotate it." : "Generate a new private key";
+    if (modalStatusReason) modalStatusReason.value = isCreate ? "" : (b.status_reason || "");
+    modalAdminNotes.value = isCreate ? "" : (b.admin_notes || "");
+
+    if (modalDeleteBtn) modalDeleteBtn.hidden = isCreate;
+    if (modalSaveBtn) modalSaveBtn.textContent = isCreate ? "Create Booking ↗" : "Save Changes ↗";
 
     modalReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     bodyOverflowBeforeModal = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     modal.hidden = false;
-    modalCloseBtn?.focus({ preventScroll: true });
+    (isCreate ? modalEditName : modalCloseBtn)?.focus({ preventScroll: true });
   }
+
+  newBookingBtn?.addEventListener("click", () => { openBookingModal(null); });
+
+  modalTotalPrice?.addEventListener("input", () => {
+    const total = Number(modalTotalPrice.value);
+    if (Number.isFinite(total) && total > 0 && modalReservationFee) {
+      modalReservationFee.value = (total * 0.20).toFixed(2);
+    }
+  });
 
   function closeBookingModal(force = false) {
     if (saveInFlight && !force) return;
@@ -387,11 +461,12 @@
     return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
   }
 
-  // Save changes
+  // Save changes (Create or Update)
   modalForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (saveInFlight) return;
     const id = modalBookingId.value;
-    if (!id || saveInFlight) return;
+    const isCreate = !id;
 
     const deliveryUrl = modalDeliveryUrl.value.trim();
     const newDeliveryToken = modalDeliveryToken.value.trim();
@@ -408,7 +483,33 @@
       return;
     }
 
+    const editName = modalEditName ? modalEditName.value.trim() : "";
+    const editContactMethod = modalEditContactMethod ? modalEditContactMethod.value : "email";
+    const editContactValue = modalEditContactValue ? modalEditContactValue.value.trim() : "";
+    const editClientEmail = modalEditClientEmail ? (modalEditClientEmail.value.trim() || null) : null;
+    const editSession = modalEditSession ? modalEditSession.value : "Toki Portraits";
+    const editParticipants = modalEditParticipants ? Number(modalEditParticipants.value || 1) : 1;
+    const editPreferredDate = modalEditPreferredDate ? modalEditPreferredDate.value : "";
+    const editPreferredTime = modalEditPreferredTime ? modalEditPreferredTime.value : "";
+    const editLocation = modalEditLocation ? modalEditLocation.value.trim() : "";
+    const editNotes = modalEditNotes ? modalEditNotes.value.trim() : "";
+
+    if (!editName || !editContactValue || !editPreferredDate || !editPreferredTime || !editLocation) {
+      window.alert("Client name, contact detail, requested date/time, and location are required.");
+      return;
+    }
+
     const payload = {
+      name: editName,
+      session_type: editSession,
+      contact_method: editContactMethod,
+      contact_value: editContactValue,
+      client_email: editClientEmail,
+      participants: Number.isInteger(editParticipants) && editParticipants >= 1 ? editParticipants : 1,
+      preferred_date: editPreferredDate,
+      preferred_time: editPreferredTime,
+      location: editLocation,
+      notes: editNotes || "Added via admin dashboard.",
       status: statusValue,
       status_reason: statusReason || null,
       confirmed_date: modalConfirmedDate.value || null,
@@ -425,11 +526,19 @@
       updated_at: new Date().toISOString()
     };
 
+    if (isCreate) {
+      payload.reference_code = generateReferenceCode();
+      payload.privacy_consent = true;
+      payload.booking_terms_accepted_at = new Date().toISOString();
+      payload.booking_terms_version = "2026-11-16-v1";
+    }
+
     saveInFlight = true;
     if (modalSaveBtn) {
       modalSaveBtn.disabled = true;
-      modalSaveBtn.textContent = "Saving…";
+      modalSaveBtn.textContent = isCreate ? "Creating…" : "Saving…";
     }
+    if (modalDeleteBtn) modalDeleteBtn.disabled = true;
     if (modalCancelBtn) modalCancelBtn.disabled = true;
     if (modalCloseBtn) modalCloseBtn.disabled = true;
     try {
@@ -440,29 +549,63 @@
       } else if (!deliveryUrl && modalDeliveryToken.dataset.hasToken === "true") {
         payload.delivery_token_hash = null; payload.delivery_expires_at = null; payload.delivery_status = "revoked";
       }
-      const res = await fetch(SUPABASE_URL + `/rest/v1/toki_booking_requests?id=eq.${id}`, {
-        method: "PATCH",
+      const endpoint = isCreate
+        ? SUPABASE_URL + "/rest/v1/toki_booking_requests"
+        : SUPABASE_URL + `/rest/v1/toki_booking_requests?id=eq.${id}`;
+      const res = await fetch(endpoint, {
+        method: isCreate ? "POST" : "PATCH",
         headers: getAuthHeaders(),
         body: JSON.stringify(payload)
       });
 
       if (!res.ok) {
-        alert("Failed to update booking. Check the details and try again.");
+        alert(`Failed to ${isCreate ? "create" : "update"} booking. Check the details and try again.`);
         return;
       }
 
       closeBookingModal(true);
-      loadBookings();
+      loadBookings(false);
     } catch {
-      alert("Network error updating booking. Your changes were not confirmed; please retry.");
+      alert(`Network error ${isCreate ? "creating" : "updating"} booking. Your changes were not confirmed; please retry.`);
     } finally {
       saveInFlight = false;
       if (modalSaveBtn) {
         modalSaveBtn.disabled = false;
-        modalSaveBtn.textContent = "Save Changes ↗";
+        modalSaveBtn.textContent = isCreate ? "Create Booking ↗" : "Save Changes ↗";
       }
+      if (modalDeleteBtn) modalDeleteBtn.disabled = false;
       if (modalCancelBtn) modalCancelBtn.disabled = false;
       if (modalCloseBtn) modalCloseBtn.disabled = false;
+    }
+  });
+
+  // Delete booking
+  modalDeleteBtn?.addEventListener("click", async () => {
+    const id = modalBookingId.value;
+    if (!id || saveInFlight) return;
+    const refLabel = modalBookingRef?.textContent || "this booking";
+    if (!window.confirm(`Permanently delete ${refLabel} from Supabase? This cannot be undone.`)) return;
+
+    saveInFlight = true;
+    if (modalDeleteBtn) modalDeleteBtn.disabled = true;
+    if (modalSaveBtn) modalSaveBtn.disabled = true;
+    try {
+      const res = await fetch(SUPABASE_URL + `/rest/v1/toki_booking_requests?id=eq.${id}`, {
+        method: "DELETE",
+        headers: getAuthHeaders()
+      });
+      if (!res.ok) {
+        alert("Failed to delete booking. Please check permissions and retry.");
+        return;
+      }
+      closeBookingModal(true);
+      loadBookings(false);
+    } catch {
+      alert("Network error deleting booking. Please retry.");
+    } finally {
+      saveInFlight = false;
+      if (modalDeleteBtn) modalDeleteBtn.disabled = false;
+      if (modalSaveBtn) modalSaveBtn.disabled = false;
     }
   });
 
