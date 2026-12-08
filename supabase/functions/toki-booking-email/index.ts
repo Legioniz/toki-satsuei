@@ -50,6 +50,15 @@ function isValidEmail(value: string): boolean {
   return value.length > 0 && value.length <= 254 && EMAIL_PATTERN.test(value)
 }
 
+function resolveClientEmail(record: Record<string, unknown>): string {
+  const explicitEmail = readText(record.client_email)
+  if (isValidEmail(explicitEmail)) return explicitEmail
+  const contactMethod = readText(record.contact_method)
+  const contactValue = readText(record.contact_value)
+  if (contactMethod === 'email' && isValidEmail(contactValue)) return contactValue
+  return ''
+}
+
 function escapeHtml(value: unknown): string {
   return String(value ?? '').replace(/[&<>'"]/g, (ch) => ({
     '&': '&amp;',
@@ -109,6 +118,7 @@ function buildOwnerNewBookingEmail(record: Record<string, unknown>) {
   const clientName = sanitizeHeader(readText(record.name) || 'Client')
   const contactMethod = readText(record.contact_method) || 'N/A'
   const contactValue = readText(record.contact_value) || 'N/A'
+  const clientEmail = resolveClientEmail(record)
   const sessionType = readText(record.session_type) || 'N/A'
   const preferredDate = readText(record.preferred_date) || 'TBD'
   const preferredTime = readText(record.preferred_time) || 'TBD'
@@ -122,7 +132,7 @@ function buildOwnerNewBookingEmail(record: Record<string, unknown>) {
   const notes = readText(record.notes) || 'None'
 
   const subject = `[TOKI SATSUEI] New Booking Request — ${refCode} (${clientName})`
-  const replyTo = contactMethod === 'email' && isValidEmail(contactValue) ? contactValue : undefined
+  const replyTo = clientEmail || undefined
 
   const text = [
     `New booking request received in Supabase.`,
@@ -130,6 +140,7 @@ function buildOwnerNewBookingEmail(record: Record<string, unknown>) {
     `Reference: ${refCode}`,
     `Client: ${clientName}`,
     `Contact (${contactMethod}): ${contactValue}`,
+    ...(clientEmail && contactMethod !== 'email' ? [`Email: ${clientEmail}`] : []),
     `Session: ${sessionType}`,
     `Preferred Date & Time: ${preferredDate} at ${preferredTime}`,
     `Alternate Date: ${alternateDate}`,
@@ -150,6 +161,7 @@ function buildOwnerNewBookingEmail(record: Record<string, unknown>) {
         <tr><td style="padding: 6px 0; color: #666; width: 160px;">Reference Code</td><td style="padding: 6px 0;"><strong>${escapeHtml(refCode)}</strong></td></tr>
         <tr><td style="padding: 6px 0; color: #666;">Client Name</td><td style="padding: 6px 0;">${escapeHtml(clientName)}</td></tr>
         <tr><td style="padding: 6px 0; color: #666;">Contact (${escapeHtml(contactMethod)})</td><td style="padding: 6px 0;">${escapeHtml(contactValue)}</td></tr>
+        ${clientEmail && contactMethod !== 'email' ? `<tr><td style="padding: 6px 0; color: #666;">Email</td><td style="padding: 6px 0;">${escapeHtml(clientEmail)}</td></tr>` : ''}
         <tr><td style="padding: 6px 0; color: #666;">Session Type</td><td style="padding: 6px 0;">${escapeHtml(sessionType)}</td></tr>
         <tr><td style="padding: 6px 0; color: #666;">Preferred Schedule</td><td style="padding: 6px 0;">${escapeHtml(preferredDate)} at ${escapeHtml(preferredTime)}</td></tr>
         <tr><td style="padding: 6px 0; color: #666;">Alternate Date</td><td style="padding: 6px 0;">${escapeHtml(alternateDate)}</td></tr>
@@ -171,7 +183,7 @@ function buildOwnerNewBookingEmail(record: Record<string, unknown>) {
 function buildClientStatusEmail(record: Record<string, unknown>, newStatus: string) {
   const refCode = sanitizeHeader(readText(record.reference_code) || 'N/A')
   const clientName = readText(record.name) || 'there'
-  const clientEmail = readText(record.contact_value)
+  const clientEmail = resolveClientEmail(record)
   const sessionType = readText(record.session_type) || 'Photography Session'
   const confirmedDate = readText(record.confirmed_date) || readText(record.preferred_date) || 'TBD'
   const startTime = readText(record.confirmed_start_time) || readText(record.preferred_time) || 'TBD'
@@ -306,9 +318,8 @@ Deno.serve(async (request) => {
       return jsonResponse({ ok: true, skipped: 'no_notifiable_status_change' }, 200)
     }
 
-    const contactMethod = readText(record.contact_method)
-    const contactValue = readText(record.contact_value)
-    if (contactMethod !== 'email' || !isValidEmail(contactValue)) {
+    const clientEmail = resolveClientEmail(record)
+    if (!clientEmail) {
       return jsonResponse({ ok: true, skipped: 'client_contact_not_email' }, 200)
     }
 

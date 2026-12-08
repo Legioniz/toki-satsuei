@@ -554,11 +554,17 @@
     if (element.classList.contains("motion-item")) element.classList.add("is-motion-visible");
   }
 
-  const INTERACTIVE_LOCKED = ".availability-panel, .calculator-wrap, .toki-booking-sheet, .booking-fieldset";
+  const INTERACTIVE_LOCKED = ".availability-panel, .calculator-wrap, .toki-booking-sheet, .booking-fieldset, .toki-assurance, .booking-expectation";
+
+  function isAdvanceStaticTarget(element) {
+    if (!(element instanceof Element)) return false;
+    if (document.body?.classList.contains("booking-page")) return true;
+    return element.matches(INTERACTIVE_LOCKED) || Boolean(element.closest(INTERACTIVE_LOCKED));
+  }
 
   function markHidden(element) {
     if (element.contains(document.activeElement)) return;
-    if (element.matches(INTERACTIVE_LOCKED)) return;
+    if (isAdvanceStaticTarget(element)) return;
     if (element.hasAttribute("data-reveal")) element.classList.remove("is-visible");
     if (element.classList.contains("motion-item")) element.classList.remove("is-motion-visible");
   }
@@ -613,7 +619,7 @@
     }
 
     preloadObserver?.observe(element);
-    if (reduced || !observer) {
+    if (reduced || !observer || isAdvanceStaticTarget(element)) {
       markVisible(element);
     } else {
       observer.observe(element);

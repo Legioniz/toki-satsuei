@@ -360,6 +360,7 @@ Deno.serve(async (request) => {
       const name = readText(payload.name)
       const contactMethod = readText(payload.contact_method)
       const contactValue = readText(payload.contact_value)
+      const clientEmail = readText(payload.client_email) || null
       const sessionType = readText(payload.session_type)
       const preferredDate = readText(payload.preferred_date)
       const alternateDate = readText(payload.alternate_date) || null
@@ -392,6 +393,7 @@ Deno.serve(async (request) => {
         && contactMethod !== null && allowedContactMethods.includes(contactMethod)
         && contactValue !== null && contactValue.length >= 2 && contactValue.length <= 254
         && (contactMethod !== 'email' || emailPattern.test(contactValue))
+        && (clientEmail === null || (clientEmail.length <= 254 && emailPattern.test(clientEmail)))
         && sessionType !== null && allowedSessions.includes(sessionType)
         && preferredDate !== null && isValidDateOnly(preferredDate, now.date)
         && (!alternateDate || isValidDateOnly(alternateDate, now.date))
@@ -458,6 +460,7 @@ Deno.serve(async (request) => {
         name,
         contact_method: contactMethod,
         contact_value: contactValue,
+        client_email: clientEmail,
         session_type: sessionType,
         preferred_date: preferredDate,
         alternate_date: alternateDate,
@@ -482,6 +485,7 @@ Deno.serve(async (request) => {
         name,
         contact_method: contactMethod,
         contact_value: contactValue,
+        client_email: clientEmail,
         session_type: sessionType,
         preferred_date: preferredDate,
         alternate_date: alternateDate,

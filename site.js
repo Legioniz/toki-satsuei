@@ -664,7 +664,10 @@ const alternateDate=form?.querySelector('input[name="alternate_date"]');
 const submitLabel=bookingButton?.innerHTML||"Send booking request ↗";
 const turnstileContainer=form?.querySelector("#toki-turnstile");
 let turnstileWidgetId=null;
+let turnstileTokenCache="";
+let turnstilePollTimer=0;
 function handleTurnstileError(errorCode){
+  turnstileTokenCache="";
   updateBookingStatus(
     "Human verification is unavailable (Cloudflare code "+String(errorCode||"unknown")+"). Please reload or contact us through our official page.",
     "error"
@@ -672,17 +675,28 @@ function handleTurnstileError(errorCode){
   return true;
 }
 function mountTurnstile(){
-  if(!turnstileContainer||!window.turnstile?.render||turnstileWidgetId)return;
+  if(!turnstileContainer||!window.turnstile?.render||turnstileWidgetId!==null)return;
   const sitekey=turnstileContainer.dataset.sitekey||"";
   if(!sitekey)return;
+  if(turnstilePollTimer){
+    window.clearInterval(turnstilePollTimer);
+    turnstilePollTimer=0;
+  }
   turnstileWidgetId=window.turnstile.render("#toki-turnstile",{
     sitekey,
     action:"toki_booking",
     theme:"light",
     size:"flexible",
+    "callback":token=>{turnstileTokenCache=token||"";},
     "error-callback":handleTurnstileError,
-    "expired-callback":()=>updateBookingStatus("Human verification expired. Please complete the challenge again before submitting.","error"),
-    "timeout-callback":()=>updateBookingStatus("Human verification timed out. Please complete the challenge again.","error")
+    "expired-callback":()=>{
+      turnstileTokenCache="";
+      updateBookingStatus("Human verification expired. Please complete the challenge again before submitting.","error");
+    },
+    "timeout-callback":()=>{
+      turnstileTokenCache="";
+      updateBookingStatus("Human verification timed out. Please complete the challenge again.","error");
+    }
   });
 }
 // The Turnstile script is loaded with async/defer. Use the load event rather than
@@ -690,13 +704,26 @@ function mountTurnstile(){
 if(document.readyState==="complete")mountTurnstile();
 else window.addEventListener("load",mountTurnstile,{once:true});
 window.addEventListener("toki-turnstile-ready",mountTurnstile);
+if(turnstileContainer){
+  const pollStartedAt=Date.now();
+  turnstilePollTimer=window.setInterval(()=>{
+    if(turnstileWidgetId!==null||Date.now()-pollStartedAt>15000){
+      window.clearInterval(turnstilePollTimer);
+      turnstilePollTimer=0;
+      return;
+    }
+    mountTurnstile();
+  },150);
+}
 function readTurnstileToken(){
-  if(!turnstileWidgetId&&window.turnstile?.render)mountTurnstile();
-  if(!window.turnstile?.getResponse)return "";
-  return (turnstileWidgetId?window.turnstile.getResponse(turnstileWidgetId):window.turnstile.getResponse())||"";
+  if(turnstileWidgetId===null&&window.turnstile?.render)mountTurnstile();
+  if(!window.turnstile?.getResponse)return turnstileTokenCache||"";
+  const liveToken=(turnstileWidgetId!==null?window.turnstile.getResponse(turnstileWidgetId):window.turnstile.getResponse())||"";
+  return liveToken||turnstileTokenCache||"";
 }
 function resetTurnstile(){
-  if(turnstileWidgetId&&window.turnstile?.reset)window.turnstile.reset(turnstileWidgetId);
+  turnstileTokenCache="";
+  if(turnstileWidgetId!==null&&window.turnstile?.reset)window.turnstile.reset(turnstileWidgetId);
 }
 
 function manilaNow(){
@@ -806,6 +833,7 @@ function extractBookingPayload(formElement,turnstileToken){
     name:String(data.get("name")||"").trim(),
     contact_method:String(data.get("contact_method")||""),
     contact_value:String(data.get("contact_value")||"").trim(),
+    client_email:String(data.get("client_email")||"").trim()||null,
     session_type:String(data.get("session")||""),
     preferred_date:String(data.get("preferred_date")||""),
     alternate_date:String(data.get("alternate_date")||"")||null,
@@ -824,6 +852,7 @@ function extractBookingPayload(formElement,turnstileToken){
     &&["instagram","facebook","email"].includes(payload.contact_method)
     &&payload.contact_value.length>=2&&payload.contact_value.length<=254
     &&(payload.contact_method!=="email"||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.contact_value))
+    &&(!payload.client_email||(payload.client_email.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.client_email)))
     &&allowedSessions.includes(payload.session_type)
     &&/^\d{4}-\d{2}-\d{2}$/.test(payload.preferred_date)
     &&(!payload.alternate_date||(/^\d{4}-\d{2}-\d{2}$/.test(payload.alternate_date)&&payload.alternate_date!==payload.preferred_date))
@@ -949,7 +978,9 @@ form?.addEventListener("submit",async event=>{
   bookingButton.disabled=true;
   bookingButton.innerHTML="SENDING REQUEST…";
   updateBookingStatus("Sending your request securely. Please keep this page open for confirmation.","busy");
+  let serverAttempted=false;
   try{
+    serverAttempted=true;
     const response=await fetch(TOKI_BOOKING_ENDPOINT,{
       method:"POST",
       headers:{
@@ -988,7 +1019,7 @@ form?.addEventListener("submit",async event=>{
     const message=error instanceof Error?error.message:"The booking service could not be reached. Please try again or contact us through Facebook or Instagram.";
     updateBookingStatus(message+" Your entries are still here; you can retry or message our official page.","error");
   }finally{
-    resetTurnstile();
+    if(serverAttempted)resetTurnstile();
     form.dataset.submitting="false";
     bookingButton.disabled=false;
     bookingButton.innerHTML=submitLabel;

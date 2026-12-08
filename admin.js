@@ -289,7 +289,7 @@
     modalBookingId.value = b.id;
     modalBookingRef.textContent = b.reference_code || "TOKI-";
     modalClientName.textContent = b.name || "Client";
-    modalContactInfo.textContent = `${b.contact_method || "Contact"}: ${b.contact_value || "Not provided"}`;
+    modalContactInfo.textContent = `${b.contact_method || "Contact"}: ${b.contact_value || "Not provided"}${b.client_email && b.contact_method !== "email" ? ` · Email: ${b.client_email}` : ""}`;
     modalSessionType.textContent = (b.session_type || "Session") + formatSessionAddons(b);
     modalRequestedDateTime.textContent = `${b.preferred_date || "Unscheduled"} at ${b.preferred_time || "TBD"}${b.alternate_date ? ` (Alt: ${b.alternate_date})` : ""}`;
     modalParticipantsLocation.textContent = `${b.participants || 1} participant(s) at ${b.location || "Quezon City"}`;
