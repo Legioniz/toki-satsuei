@@ -147,7 +147,7 @@ function buildOwnerNewBookingEmail(record: Record<string, unknown>) {
     `Location: ${location}`,
     `Participants: ${participants}`,
     `Add-ons: +${additionalPhotos} photos, +${additionalTime} mins`,
-    `Estimated Total: ${totalPrice} (20% Reservation Fee: ${reservationFee})`,
+    `Estimated Total: ${totalPrice} (50% Reservation Fee: ${reservationFee})`,
     ``,
     `Client Notes:`,
     notes,
@@ -168,7 +168,7 @@ function buildOwnerNewBookingEmail(record: Record<string, unknown>) {
         <tr><td style="padding: 6px 0; color: #666;">Location</td><td style="padding: 6px 0;">${escapeHtml(location)}</td></tr>
         <tr><td style="padding: 6px 0; color: #666;">Participants</td><td style="padding: 6px 0;">${escapeHtml(participants)}</td></tr>
         <tr><td style="padding: 6px 0; color: #666;">Add-ons</td><td style="padding: 6px 0;">+${escapeHtml(additionalPhotos)} photos, +${escapeHtml(additionalTime)} mins</td></tr>
-        <tr><td style="padding: 6px 0; color: #666;">Estimated Total</td><td style="padding: 6px 0;">${escapeHtml(totalPrice)} (20% Fee: ${escapeHtml(reservationFee)})</td></tr>
+        <tr><td style="padding: 6px 0; color: #666;">Estimated Total</td><td style="padding: 6px 0;">${escapeHtml(totalPrice)} (50% Fee: ${escapeHtml(reservationFee)})</td></tr>
       </table>
       <div style="background: #f6f4f0; padding: 12px 16px; border-radius: 6px; margin-top: 12px;">
         <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #666; margin-bottom: 4px;">Client Notes</div>
@@ -232,7 +232,7 @@ function buildClientStatusEmail(record: Record<string, unknown>, newStatus: stri
 
   if (newStatus === 'confirmed') {
     textLines.push(`Agreed Total: ${totalPrice}`)
-    textLines.push(`20% Reservation Fee: ${reservationFee}`)
+    textLines.push(`50% Reservation Fee: ${reservationFee}`)
   }
 
   if (reasonText) {
@@ -253,7 +253,7 @@ function buildClientStatusEmail(record: Record<string, unknown>, newStatus: stri
         <tr><td style="padding: 6px 0; color: #666;">Location</td><td style="padding: 6px 0;">${escapeHtml(location)}</td></tr>
         ${newStatus === 'confirmed' ? `
           <tr><td style="padding: 6px 0; color: #666;">Agreed Total</td><td style="padding: 6px 0;">${escapeHtml(totalPrice)}</td></tr>
-          <tr><td style="padding: 6px 0; color: #666;">20% Reservation Fee</td><td style="padding: 6px 0;">${escapeHtml(reservationFee)}</td></tr>
+          <tr><td style="padding: 6px 0; color: #666;">50% Reservation Fee</td><td style="padding: 6px 0;">${escapeHtml(reservationFee)}</td></tr>
         ` : ''}
       </table>
       ${reasonText ? `

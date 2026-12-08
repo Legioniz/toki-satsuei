@@ -28,7 +28,7 @@ def calculate_price(package: str, participants: int, extra_photos: int, extra_ti
     time_cost = extra_time_steps * 75
     addons = part_cost + photo_cost + time_cost
     total = base + addons
-    deposit = round(total * 0.20)
+    deposit = round(total * 0.50)
     return base, addons, total, deposit
 
 

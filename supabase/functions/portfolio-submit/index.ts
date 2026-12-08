@@ -472,7 +472,7 @@ Deno.serve(async (request) => {
         }
         const addonsTotal = addOns.reduce((acc, curr) => acc + curr.total, 0)
         totalPrice = pkgRate.base + addonsTotal
-        reservationFee = Math.round(totalPrice * 0.20)
+        reservationFee = Math.round(totalPrice * 0.50)
       }
 
       const rows = await insertRecord('toki_booking_requests', {

@@ -1191,7 +1191,7 @@ form?.addEventListener("submit",async event=>{
     const timeAddonCost=extraTimeSteps*75;
     const addonsTotal=participantAddonCost+photoAddonCost+timeAddonCost;
     const grandTotal=basePrice+addonsTotal;
-    const deposit=Math.round(grandTotal*0.20);
+    const deposit=Math.round(grandTotal*0.50);
 
     if(totalDisplay){
       const nextText="₱"+grandTotal.toLocaleString();
@@ -1226,7 +1226,7 @@ form?.addEventListener("submit",async event=>{
       if(extraTimeSteps>0){
         addBreakdownRow(`Additional Time (${extraTimeMins} mins)`,timeAddonCost);
       }
-      addBreakdownRow("20% Reservation Fee (est.)",deposit,true);
+      addBreakdownRow("50% Reservation Fee (est.)",deposit,true);
       if(!reducedMotion&&breakdownList.querySelectorAll){
         breakdownList.querySelectorAll("li").forEach((li,idx)=>{
           li.animate?.([

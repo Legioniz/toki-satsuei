@@ -390,7 +390,7 @@
   modalTotalPrice?.addEventListener("input", () => {
     const total = Number(modalTotalPrice.value);
     if (Number.isFinite(total) && total > 0 && modalReservationFee) {
-      modalReservationFee.value = (total * 0.20).toFixed(2);
+      modalReservationFee.value = (total * 0.50).toFixed(2);
     }
   });
 

@@ -112,7 +112,7 @@ def main() -> None:
     for duration in ["15 minutes", "30 minutes", "60 minutes"]:
         assert duration in home
     assert "Outdoor sessions · Event coverage · Custom sessions" in home
-    assert "20% reservation fee" in booking
+    assert "50% reservation fee" in booking
     assert "48 hours" in policy.lower()
     assert "at the scheduled start time" in policy.lower()
     assert "after the agreed start time" in policy.lower()

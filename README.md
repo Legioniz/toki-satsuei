@@ -63,7 +63,7 @@ Submitting the form does **not** reserve a date, hold a time slot, or collect pa
 
 For a paid session, confirmation requires all of the following:
 - You and TOKI SATSUEI agree in writing on the date, start time, session type, location, duration, deliverables, and final price.
-- The **20% reservation fee** based on the final agreed price is received and verified.
+- The **50% reservation fee** based on the final agreed price is received and verified.
 - TOKI SATSUEI sends written confirmation of the booking.
 
 The reservation fee is deducted from the package total; it is not an extra charge. The remaining balance is due on or before the session. Free portfolio sessions do not require a reservation fee, but they still need written agreement and confirmation.

@@ -44,7 +44,7 @@ def main() -> None:
     assert 'href="./toki-policies.css"' in policies
     assert 'id="consent"' in policies and 'id="pricing"' in policies and 'id="changes"' in policies
     assert "within 7 days after the session" in policies
-    assert "20% of the final agreed package price" in policies
+    assert "50% of the final agreed package price" in policies
     assert "within 48 hours of the session" in policies.lower()
     assert "at the scheduled start time" in policies
     assert "no-show" in policies.lower()
@@ -53,7 +53,7 @@ def main() -> None:
     assert 'id="inquiry-form"' not in index and 'href="./booking.html"' in index
     assert 'id="inquiry-form"' in booking and 'name="privacy_consent"' in booking
     assert 'name="booking_terms_consent"' in booking
-    assert "20% reservation fee" in booking
+    assert "50% reservation fee" in booking
     assert "duration agreed before confirmation" in booking
     assert 'name="contact_method"' in booking and 'name="preferred_date"' in booking
     assert 'name="website"' in booking and "Send booking request" in booking
