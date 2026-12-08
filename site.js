@@ -820,6 +820,8 @@ function updateContactInput(){
 function extractBookingPayload(formElement,turnstileToken){
   const data=new FormData(formElement);
   const participants=Number(data.get("participants"));
+  const rawTime=String(data.get("preferred_time")||"").trim();
+  const normalizedTime=/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(rawTime)?rawTime.slice(0,5):rawTime;
   const payload={
     kind:"toki_booking",
     turnstileToken:String(turnstileToken||""),
@@ -831,7 +833,7 @@ function extractBookingPayload(formElement,turnstileToken){
     session_type:String(data.get("session")||""),
     preferred_date:String(data.get("preferred_date")||""),
     alternate_date:String(data.get("alternate_date")||"")||null,
-    preferred_time:String(data.get("preferred_time")||""),
+    preferred_time:normalizedTime,
     location:String(data.get("location")||"").trim(),
     participants,
     additional_photos: Number(data.get("additional_photos")||"0"),
@@ -842,25 +844,25 @@ function extractBookingPayload(formElement,turnstileToken){
     booking_terms_version:formElement.dataset.bookingTermsVersion||""
   };
   const allowedSessions=["Quick Snap","Toki Portraits","Signature Session","Duo Session","Outdoor session","Event coverage","Custom session"];
-  const valid=payload.name.length>=1&&payload.name.length<=100
-    &&["instagram","facebook","email"].includes(payload.contact_method)
-    &&payload.contact_value.length>=2&&payload.contact_value.length<=254
-    &&(payload.contact_method!=="email"||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.contact_value))
-    &&(!payload.client_email||(payload.client_email.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.client_email)))
-    &&allowedSessions.includes(payload.session_type)
-    &&/^\d{4}-\d{2}-\d{2}$/.test(payload.preferred_date)
-    &&(!payload.alternate_date||(/^\d{4}-\d{2}-\d{2}$/.test(payload.alternate_date)&&payload.alternate_date!==payload.preferred_date))
-    &&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(payload.preferred_time)
-    &&payload.location.length>=2&&payload.location.length<=200
-    &&Number.isInteger(payload.participants)&&payload.participants>=1&&payload.participants<=12
-    &&(payload.session_type!=="Duo Session"||payload.participants>=2)
-    &&Number.isInteger(payload.additional_photos)&&payload.additional_photos>=0&&payload.additional_photos<=50
-    &&Number.isInteger(payload.additional_time)&&payload.additional_time>=0&&payload.additional_time<=120&&payload.additional_time%15===0
-    &&payload.notes.length>=10&&payload.notes.length<=2000
-    &&payload.privacy_consent&&payload.booking_terms_consent
-    &&payload.booking_terms_version==="2026-11-16-v1"
-    &&payload.turnstileToken.length>0;
-  if(!valid)return {valid:false,error:"Please review your booking details, contact information, date, time, and required confirmations."};
+  const emailRegex=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if(payload.name.length<1||payload.name.length>100)return {valid:false,field:"name",error:"Please enter your name (1–100 characters)."};
+  if(!allowedSessions.includes(payload.session_type))return {valid:false,field:"session",error:"Please choose a valid session type."};
+  if(!Number.isInteger(payload.participants)||payload.participants<1||payload.participants>12)return {valid:false,field:"participants",error:"Participants must be a whole number from 1 to 12."};
+  if(payload.session_type==="Duo Session"&&payload.participants<2)return {valid:false,field:"participants",error:"Duo Session requires at least 2 participants."};
+  if(!Number.isInteger(payload.additional_photos)||payload.additional_photos<0||payload.additional_photos>50)return {valid:false,field:"additional_photos",error:"Additional photos must be between 0 and 50."};
+  if(!Number.isInteger(payload.additional_time)||payload.additional_time<0||payload.additional_time>120||payload.additional_time%15!==0)return {valid:false,field:"additional_time",error:"Additional session time must be in 15-minute steps (0–120)."};
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(payload.preferred_date))return {valid:false,field:"preferred_date",error:"Please choose a valid preferred date."};
+  if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(payload.preferred_time))return {valid:false,field:"preferred_time",error:"Please enter a valid 24-hour preferred time (HH:MM)."};
+  if(payload.alternate_date&&(!/^\d{4}-\d{2}-\d{2}$/.test(payload.alternate_date)||payload.alternate_date===payload.preferred_date))return {valid:false,field:"alternate_date",error:"Alternative date must be a valid date different from your preferred date."};
+  if(payload.location.length<2||payload.location.length>200)return {valid:false,field:"location",error:"Please enter a location or event (at least 2 characters)."};
+  if(!["instagram","facebook","email"].includes(payload.contact_method))return {valid:false,field:"contact_method",error:"Please choose a preferred contact channel."};
+  if(payload.contact_value.length<2||payload.contact_value.length>254)return {valid:false,field:"contact_value",error:"Please enter your contact detail (at least 2 characters)."};
+  if(payload.contact_method==="email"&&!emailRegex.test(payload.contact_value))return {valid:false,field:"contact_value",error:"Please enter a valid email address in your contact detail."};
+  if(payload.client_email&&(payload.client_email.length>254||!emailRegex.test(payload.client_email)))return {valid:false,field:"client_email",error:"Please enter a valid optional email address."};
+  if(payload.notes.length<10||payload.notes.length>2000)return {valid:false,field:"notes",error:"Please enter at least 10 characters in Creative notes."};
+  if(!payload.booking_terms_consent||payload.booking_terms_version!=="2026-11-16-v1")return {valid:false,field:"booking_terms_consent",error:"Please accept the reservation and cancellation terms."};
+  if(!payload.privacy_consent)return {valid:false,field:"privacy_consent",error:"Please accept the privacy policy acknowledgement."};
+  if(payload.turnstileToken.length<=0)return {valid:false,error:"Please complete the human-verification challenge before sending your request."};
   return {valid:true,payload};
 }
 
@@ -951,6 +953,43 @@ function showTokiToast(message,tone="info",duration=4200){
 }
 window.TokiToast={show:showTokiToast};
 
+const bookingSuccessModal=document.getElementById("booking-success-modal");
+const bookingModalRef=document.getElementById("booking-modal-ref");
+const bookingModalCopy=document.getElementById("booking-modal-copy");
+const bookingModalClose=document.getElementById("booking-modal-close");
+function closeBookingSuccessModal(){
+  if(!bookingSuccessModal)return;
+  bookingSuccessModal.hidden=true;
+  bookingSuccessModal.style.display="none";
+}
+function showBookingSuccessModal(reference){
+  if(!bookingSuccessModal||!bookingModalRef)return;
+  bookingModalRef.textContent=reference;
+  if(bookingModalCopy)bookingModalCopy.textContent="Copy Code";
+  bookingSuccessModal.hidden=false;
+  bookingSuccessModal.style.display="grid";
+  bookingModalClose?.focus({preventScroll:true});
+}
+bookingModalClose?.addEventListener("click",closeBookingSuccessModal);
+bookingSuccessModal?.addEventListener("click",event=>{
+  if(event.target===bookingSuccessModal)closeBookingSuccessModal();
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&bookingSuccessModal&&!bookingSuccessModal.hidden)closeBookingSuccessModal();
+});
+bookingModalCopy?.addEventListener("click",async()=>{
+  const code=bookingModalRef?.textContent?.trim()||"";
+  if(!code)return;
+  try{
+    if(navigator?.clipboard?.["writeText"]){
+      await navigator.clipboard["writeText"](code);
+    }
+    bookingModalCopy.textContent="Copied!";
+  }catch{
+    bookingModalCopy.textContent="Select & Copy";
+  }
+});
+
 form?.addEventListener("submit",async event=>{
   event.preventDefault();
   if(!form||!bookingButton||form.dataset.submitting==="true")return;
@@ -965,6 +1004,10 @@ form?.addEventListener("submit",async event=>{
   const extracted=extractBookingPayload(form,turnstileToken);
   if(!extracted.valid){
     updateBookingStatus(extracted.error,"error");
+    if(extracted.field){
+      const target=form.querySelector(`[name="${extracted.field}"]`);
+      target?.focus();
+    }
     form.reportValidity();
     return;
   }
@@ -1010,6 +1053,7 @@ form?.addEventListener("submit",async event=>{
     updateSessionDurationNote();
     updateParticipantConstraint();
     updateBookingStatus("Request received. Your reference is "+reference+". We’ll review the details and contact you through your selected channel. Your date is not reserved until we send written confirmation. No payment has been taken; for paid sessions, payment instructions follow only after the final details and price are agreed.","success");
+    showBookingSuccessModal(reference);
   }catch(error){
     const message=error instanceof Error?error.message:"The booking service could not be reached. Please try again or contact us through Facebook or Instagram.";
     updateBookingStatus(message+" Your entries are still here; you can retry or message our official page.","error");
