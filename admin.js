@@ -40,6 +40,7 @@
   const modalParticipantsLocation = document.querySelector("#modal-participants-location");
   const modalClientNotes = document.querySelector("#modal-client-notes");
   const modalStatusSelect = document.querySelector("#modal-status-select");
+  const modalStatusReason = document.querySelector("#modal-status-reason");
   const modalConfirmedDate = document.querySelector("#modal-confirmed-date");
   const modalStartTime = document.querySelector("#modal-start-time");
   const modalEndTime = document.querySelector("#modal-end-time");
@@ -309,6 +310,7 @@
     modalDeliveryToken.dataset.hasToken = String(Boolean(b.delivery_token_hash));
     modalDeliveryToken.dataset.currentStatus = b.delivery_status || "pending";
     modalDeliveryToken.placeholder = b.delivery_token_hash ? "Saved key cannot be viewed. Generate a new key to rotate it." : "Generate a new private key";
+    if (modalStatusReason) modalStatusReason.value = b.status_reason || "";
     modalAdminNotes.value = b.admin_notes || "";
 
     modalReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -398,8 +400,17 @@
       try { if (new URL(deliveryUrl).protocol !== "https:") throw new Error("HTTPS required"); }
       catch { return window.alert("The private delivery URL must be a valid HTTPS URL."); }
     }
+    const statusValue = modalStatusSelect.value;
+    const statusReason = modalStatusReason ? modalStatusReason.value.trim() : "";
+    if ((statusValue === "declined" || statusValue === "cancelled") && !statusReason) {
+      window.alert("Please enter a reason for declining or cancelling this booking so the client can be notified.");
+      modalStatusReason?.focus();
+      return;
+    }
+
     const payload = {
-      status: modalStatusSelect.value,
+      status: statusValue,
+      status_reason: statusReason || null,
       confirmed_date: modalConfirmedDate.value || null,
       confirmed_start_time: modalStartTime.value || null,
       confirmed_end_time: modalEndTime.value || null,
