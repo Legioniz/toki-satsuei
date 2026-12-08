@@ -689,14 +689,8 @@ function mountTurnstile(){
     size:"flexible",
     "callback":token=>{turnstileTokenCache=token||"";},
     "error-callback":handleTurnstileError,
-    "expired-callback":()=>{
-      turnstileTokenCache="";
-      updateBookingStatus("Human verification expired. Please complete the challenge again before submitting.","error");
-    },
-    "timeout-callback":()=>{
-      turnstileTokenCache="";
-      updateBookingStatus("Human verification timed out. Please complete the challenge again.","error");
-    }
+    "expired-callback":()=>updateBookingStatus("Human verification expired. Please complete the challenge again before submitting.","error"),
+    "timeout-callback":()=>updateBookingStatus("Human verification timed out. Please complete the challenge again.","error")
   });
 }
 // The Turnstile script is loaded with async/defer. Use the load event rather than
@@ -871,6 +865,7 @@ function extractBookingPayload(formElement,turnstileToken){
 }
 
 function updateBookingStatus(message,state=""){
+  if(typeof message==="string"&&message.startsWith("Human verification"))turnstileTokenCache="";
   if(!status)return;
   form?.classList.toggle("is-success",state==="success");
   form?.classList.toggle("is-warning",state==="error");
