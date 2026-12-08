@@ -675,9 +675,10 @@ function handleTurnstileError(errorCode){
   return true;
 }
 function mountTurnstile(){
-  if(!turnstileContainer||!window.turnstile?.render||turnstileWidgetId!==null)return;
+  if(!turnstileContainer||!window.turnstile?.render||turnstileWidgetId!==null||turnstileContainer.dataset.mounted==="true")return;
   const sitekey=turnstileContainer.dataset.sitekey||"";
   if(!sitekey)return;
+  turnstileContainer.dataset.mounted="true";
   if(turnstilePollTimer){
     window.clearInterval(turnstilePollTimer);
     turnstilePollTimer=0;
@@ -687,7 +688,12 @@ function mountTurnstile(){
     action:"toki_booking",
     theme:"light",
     size:"flexible",
-    "callback":token=>{turnstileTokenCache=token||"";},
+    retry:"never",
+    "refresh-expired":"never",
+    "callback":token=>{
+      turnstileTokenCache=token||"";
+      turnstileContainer.dataset.verified="true";
+    },
     "error-callback":handleTurnstileError,
     "expired-callback":()=>updateBookingStatus("Human verification expired. Please complete the challenge again before submitting.","error"),
     "timeout-callback":()=>updateBookingStatus("Human verification timed out. Please complete the challenge again.","error")
@@ -1021,9 +1027,7 @@ form?.addEventListener("submit",async event=>{
   bookingButton.disabled=true;
   bookingButton.innerHTML="SENDING REQUEST…";
   updateBookingStatus("Sending your request securely. Please keep this page open for confirmation.","busy");
-  let serverAttempted=false;
   try{
-    serverAttempted=true;
     const response=await fetch(TOKI_BOOKING_ENDPOINT,{
       method:"POST",
       headers:{
@@ -1063,7 +1067,6 @@ form?.addEventListener("submit",async event=>{
     const message=error instanceof Error?error.message:"The booking service could not be reached. Please try again or contact us through Facebook or Instagram.";
     updateBookingStatus(message+" Your entries are still here; you can retry or message our official page.","error");
   }finally{
-    if(serverAttempted)resetTurnstile();
     form.dataset.submitting="false";
     bookingButton.disabled=false;
     bookingButton.innerHTML=submitLabel;
