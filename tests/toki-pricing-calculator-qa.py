@@ -42,19 +42,19 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 def main() -> None:
     # 1. Pure logic verification across all rate matrix combinations
-    assert calculate_price("Quick Snap", 1, 0, 0) == (200, 0, 200, 40)
-    assert calculate_price("Toki Portraits", 1, 0, 0) == (350, 0, 350, 70)
-    assert calculate_price("Signature Session", 1, 0, 0) == (500, 0, 500, 100)
-    assert calculate_price("Duo Session", 2, 0, 0) == (450, 0, 450, 90)
+    assert calculate_price("Quick Snap", 1, 0, 0) == (200, 0, 200, 100)
+    assert calculate_price("Toki Portraits", 1, 0, 0) == (350, 0, 350, 175)
+    assert calculate_price("Signature Session", 1, 0, 0) == (500, 0, 500, 250)
+    assert calculate_price("Duo Session", 2, 0, 0) == (450, 0, 450, 225)
 
     # Solo with 2 participants (1 extra): 350 + 50 = 400
-    assert calculate_price("Toki Portraits", 2, 0, 0) == (350, 50, 400, 80)
+    assert calculate_price("Toki Portraits", 2, 0, 0) == (350, 50, 400, 200)
     # Duo with 2 participants (0 extra): 450 + 0 = 450
-    assert calculate_price("Duo Session", 2, 0, 0) == (450, 0, 450, 90)
+    assert calculate_price("Duo Session", 2, 0, 0) == (450, 0, 450, 225)
     # Duo with 3 participants (1 extra): 450 + 50 = 500
-    assert calculate_price("Duo Session", 3, 0, 0) == (450, 50, 500, 100)
+    assert calculate_price("Duo Session", 3, 0, 0) == (450, 50, 500, 250)
     # Duo with 3 participants + 2 photos + 1 extra 15m: 450 + 50 + 60 + 75 = 635
-    assert calculate_price("Duo Session", 3, 2, 1) == (450, 185, 635, 127)
+    assert calculate_price("Duo Session", 3, 2, 1) == (450, 185, 635, 318)
 
     # 2. Browser interaction verification
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler))
@@ -263,7 +263,7 @@ def main() -> None:
 
             # Verify initial default state (Toki Portraits)
             assert "₱350" in page.locator("#calc-total-display").inner_text()
-            assert "₱70" in page.locator("#calc-breakdown-list").inner_text()
+            assert "₱175" in page.locator("#calc-breakdown-list").inner_text()
             assert page.locator("#calc-part-minus").is_disabled(), "Participant decrement should be disabled at its minimum"
             assert page.locator("#calc-photo-minus").is_disabled(), "Photo decrement should be disabled at zero"
             assert page.locator("#calc-time-minus").is_disabled(), "Time decrement should be disabled at zero"
@@ -271,7 +271,7 @@ def main() -> None:
             # Select Duo Session
             page.locator("#calc-package-select").select_option("Duo Session")
             assert "₱450" in page.locator("#calc-total-display").inner_text()
-            assert "₱90" in page.locator("#calc-breakdown-list").inner_text()
+            assert "₱225" in page.locator("#calc-breakdown-list").inner_text()
             assert page.locator("#calc-part-qty").input_value() == "2"
 
             # Add participant (+1 -> 3)
@@ -289,7 +289,7 @@ def main() -> None:
             page.locator("#calc-time-plus").click()
             assert page.locator("#calc-time-qty").input_value() == "15"
             assert "₱635" in page.locator("#calc-total-display").inner_text()
-            assert "₱127" in page.locator("#calc-breakdown-list").inner_text()
+            assert "₱318" in page.locator("#calc-breakdown-list").inner_text()
 
             # Every stepper enforces and exposes its exact lower and upper limits.
             assert page.locator("#calc-part-minus").is_enabled(), "Participant decrement should work above two"
