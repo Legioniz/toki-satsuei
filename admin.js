@@ -362,8 +362,9 @@
     modalStartTime.value = (!isCreate && b.confirmed_start_time) ? b.confirmed_start_time.slice(0, 8) : "";
     modalEndTime.value = (!isCreate && b.confirmed_end_time) ? b.confirmed_end_time.slice(0, 8) : "";
 
-    modalTotalPrice.value = (!isCreate && b.total_price) ? Number(b.total_price).toFixed(2) : "";
-    modalReservationFee.value = (!isCreate && b.reservation_fee) ? Number(b.reservation_fee).toFixed(2) : "";
+    const totalNum = (!isCreate && b.total_price) ? Number(b.total_price) : 0;
+    modalTotalPrice.value = totalNum > 0 ? totalNum.toFixed(2) : "";
+    modalReservationFee.value = totalNum > 0 ? (totalNum * 0.50).toFixed(2) : "";
     modalReservationPaid.checked = isCreate ? false : Boolean(b.reservation_fee_paid);
     modalBalancePaid.checked = isCreate ? false : Boolean(b.balance_paid);
 
@@ -389,8 +390,8 @@
 
   modalTotalPrice?.addEventListener("input", () => {
     const total = Number(modalTotalPrice.value);
-    if (Number.isFinite(total) && total > 0 && modalReservationFee) {
-      modalReservationFee.value = (total * 0.50).toFixed(2);
+    if (modalReservationFee) {
+      modalReservationFee.value = (Number.isFinite(total) && total > 0) ? (total * 0.50).toFixed(2) : "";
     }
   });
 
@@ -516,7 +517,7 @@
       confirmed_start_time: modalStartTime.value || null,
       confirmed_end_time: modalEndTime.value || null,
       total_price: modalTotalPrice.value ? Number(modalTotalPrice.value) : 0,
-      reservation_fee: modalReservationFee.value ? Number(modalReservationFee.value) : 0,
+      reservation_fee: modalTotalPrice.value ? Number((Number(modalTotalPrice.value) * 0.50).toFixed(2)) : 0,
       reservation_fee_paid: modalReservationPaid.checked,
       reservation_fee_paid_at: modalReservationPaid.checked ? new Date().toISOString() : null,
       balance_paid: modalBalancePaid.checked,
