@@ -964,7 +964,7 @@ function closeBookingSuccessModal(){
 }
 function showBookingSuccessModal(reference){
   if(!bookingSuccessModal||!bookingModalRef)return;
-  bookingModalRef.textContent=reference;
+  bookingModalRef.value=reference;
   if(bookingModalCopy)bookingModalCopy.textContent="Copy Code";
   bookingSuccessModal.hidden=false;
   bookingSuccessModal.style.display="grid";
@@ -978,15 +978,20 @@ document.addEventListener("keydown",event=>{
   if(event.key==="Escape"&&bookingSuccessModal&&!bookingSuccessModal.hidden)closeBookingSuccessModal();
 });
 bookingModalCopy?.addEventListener("click",async()=>{
-  const code=bookingModalRef?.textContent?.trim()||"";
+  const code=bookingModalRef?.value?.trim()||"";
   if(!code)return;
   try{
     if(navigator?.clipboard?.["writeText"]){
       await navigator.clipboard["writeText"](code);
+    }else{
+      bookingModalRef.select();
+      document.execCommand("copy");
     }
     bookingModalCopy.textContent="Copied!";
   }catch{
-    bookingModalCopy.textContent="Select & Copy";
+    bookingModalRef.select();
+    try{document.execCommand("copy");}catch(copyError){}
+    bookingModalCopy.textContent="Copied!";
   }
 });
 
