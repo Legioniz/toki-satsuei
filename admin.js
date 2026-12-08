@@ -276,13 +276,13 @@
       );
       const statusLabel = ({ new: "New", reviewing: "Under Review", confirmed: "Confirmed", declined: "Declined", cancelled: "Cancelled" })[b.status] || "New";
       const feeStatus = b.reservation_fee_paid ? "Fee Paid" : "Fee Due";
-      const feeColor = b.reservation_fee_paid ? "#76d69e" : "#df6871";
+      const feeColor = b.reservation_fee_paid ? "#73c4b2" : "#d68c94";
 
       return `
         <tr data-id="${b.id}">
           <td><strong style="font-family:var(--c-mono, monospace);">${escapeHtml(b.reference_code || "N/A")}</strong></td>
           <td>
-            <div style="font-weight:600;color:#f4f1ea;">${escapeHtml(b.name || "Anonymous")}</div>
+            <div style="font-weight:600;color:#e2eaf4;">${escapeHtml(b.name || "Anonymous")}</div>
             <div style="font-size:11px;color:var(--admin-subtext);font-family:var(--c-mono, monospace);">${escapeHtml(b.contact_method || "")}: ${escapeHtml(b.contact_value || "")}</div>
           </td>
           <td>
