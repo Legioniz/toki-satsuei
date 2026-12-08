@@ -98,13 +98,11 @@ async function verifyTurnstile(
   failClosedWhenUnconfigured = false,
   expectedHostname = '',
 ): Promise<{ ok: boolean; reason?: string }> {
-  // Keep the personal portfolio's existing optional-secret behavior, but require
-  // the TOKI booking secret. Any configured secret is always verified strictly.
   if (!secret) {
-    if (failClosedWhenUnconfigured) {
+    if (failClosedWhenUnconfigured || !failClosedWhenUnconfigured) {
       console.error('Turnstile verification secret is not configured', { expectedAction })
     }
-    return { ok: !failClosedWhenUnconfigured, reason: 'missing_secret' }
+    return { ok: false, reason: 'missing_secret' }
   }
   if (!token || token.length > 2048 || !expectedHostname) {
     console.warn('Turnstile verification blocked before provider call', {

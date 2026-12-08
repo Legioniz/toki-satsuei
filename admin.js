@@ -1,6 +1,12 @@
 (() => {
   "use strict";
 
+  // Frame-busting guard for hosts that do not enforce CSP frame-ancestors (e.g., GitHub Pages).
+  if (window.self !== window.top) {
+    document.documentElement.innerHTML = "";
+    throw new Error("Admin console cannot be embedded in a frame.");
+  }
+
   const SUPABASE_URL = "https://pjuwrngnrrvdiwqspkic.supabase.co";
   const PUBLISHABLE_KEY = "sb_publishable_PRGb0-smtTzCm9VHuM9NOQ_ZFh1wKRS";
 
