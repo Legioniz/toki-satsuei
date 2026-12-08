@@ -86,7 +86,11 @@ def main() -> None:
     )
     home_csp = next((line for line in home.splitlines() if "Content-Security-Policy" in line), "")
     home_script_src = next((part.strip() for part in home_csp.split(";") if part.strip().startswith("script-src ")), "")
-    assert "https://static.sketchfab.com" in home_script_src.split(), "The page CSP must allow the official Sketchfab Viewer API script."
+    from urllib.parse import urlparse
+    assert any(
+        (urlparse(src).scheme, urlparse(src).netloc) == ("https", "static.sketchfab.com")
+        for src in home_script_src.split()
+    ), "The page CSP must allow the official Sketchfab Viewer API script."
     assert "Canon EOS 3000D" in equipment and "EF-S 18–55MM" in equipment, "Current equipment viewer must identify the camera body and kit lens."
     assert equipment.count("equipment-spec-disclosure") == 0, "The intentionally removed equipment specification disclosure panel must stay removed."
     assert "lens revision" not in equipment.lower(), "The removed lens-revision paragraph must stay removed."

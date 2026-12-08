@@ -60,11 +60,18 @@ def main() -> None:
     assert "http-equiv=\"Content-Security-Policy\"" in index_head
     head_csp = next((line for line in index_head.splitlines() if "Content-Security-Policy" in line), "")
     head_frame_src = next((part.strip() for part in head_csp.split(";") if part.strip().startswith("frame-src ")), "")
-    assert "https://sketchfab.com" in head_frame_src.split(), "GitHub Pages must permit the Sketchfab iframe through the page meta policy."
+    from urllib.parse import urlparse
+    assert any(
+        (urlparse(src).scheme, urlparse(src).netloc) == ("https", "sketchfab.com")
+        for src in head_frame_src.split()
+    ), "GitHub Pages must permit the Sketchfab iframe through the page meta policy."
     headers = (ROOT / "_headers").read_text(encoding="utf-8")
     csp = next((line for line in headers.splitlines() if "Content-Security-Policy:" in line), "")
     frame_src = next((part.strip() for part in csp.split(";") if part.strip().startswith("frame-src ")), "")
-    assert "https://sketchfab.com" in frame_src.split(), (
+    assert any(
+        (urlparse(src).scheme, urlparse(src).netloc) == ("https", "sketchfab.com")
+        for src in frame_src.split()
+    ), (
         "The deployed Content Security Policy must allow the Sketchfab iframe host."
     )
     viewer_source = (ROOT / "equipment-viewer.js").read_text(encoding="utf-8")

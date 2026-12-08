@@ -117,7 +117,12 @@
     adminIdleTimer = null;
     autoSyncTimer = null;
     currentSession = null;
+    allBookings = [];
     sessionStorage.removeItem("toki_admin_session");
+    if (emailInput) emailInput.value = "";
+    if (passwordInput) passwordInput.value = "";
+    if (modal && !modal.hidden) closeBookingModal(true);
+    if (bookingTbody) bookingTbody.innerHTML = "";
     authSection.hidden = false;
     dashboardSection.hidden = true;
     userNav.hidden = true;
@@ -186,6 +191,7 @@
       // Persist only the short-lived access token; never store the refresh token in browser storage.
       currentSession = { access_token: data.access_token, expires_at: data.expires_at, user: { email: data.user?.email || email } };
       sessionStorage.setItem("toki_admin_session", JSON.stringify(currentSession));
+      if (passwordInput) passwordInput.value = "";
       showDashboard();
     } catch (err) {
       authError.textContent = "Unable to connect to authorization service.";
