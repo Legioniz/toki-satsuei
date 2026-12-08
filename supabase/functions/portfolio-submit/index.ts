@@ -42,7 +42,7 @@ function hostnameForOrigin(origin: string | null): string {
 const RATE_SECRET = Deno.env.get('PORTFOLIO_RATE_LIMIT_SECRET') ?? SERVICE_ROLE_KEY
 const TURNSTILE_SECRET = Deno.env.get('TURNSTILE_SECRET_KEY') ?? ''
 // Separate key for the TOKI widget so the shared personal-portfolio widget keeps its own secret.
-const TOKI_TURNSTILE_SECRET = Deno.env.get('TOKI_TURNSTILE_SECRET_KEY') ?? ''
+const TOKI_TURNSTILE_SECRET = (Deno.env.get('TOKI_TURNSTILE_SECRET_KEY') ?? '').trim()
 // Emit configuration presence only; never include secret material in logs.
 console.info('TOKI Turnstile configuration', {
   secretConfigured: Boolean(TOKI_TURNSTILE_SECRET),
@@ -116,18 +116,27 @@ async function verifyTurnstile(
     return { ok: false, reason: !token ? 'missing_token' : !expectedHostname ? 'unallowed_origin' : 'invalid_token_length' }
   }
 
-  const body = new URLSearchParams({ secret, response: token })
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 5000)
   try {
     const result = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
-      body,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ secret: secret.trim(), response: token.trim() }),
       signal: controller.signal,
     })
     if (!result.ok) {
-      console.warn('Turnstile Siteverify returned an HTTP error', { status: result.status })
-      return { ok: false, reason: `provider_http_${result.status}` }
+      let providerCodes: string[] = []
+      try {
+        const errPayload = await result.json() as { 'error-codes'?: unknown }
+        if (Array.isArray(errPayload['error-codes'])) {
+          providerCodes = errPayload['error-codes'].filter((c): c is string => typeof c === 'string').slice(0, 8)
+        }
+      } catch {
+        // ignore non-JSON error body
+      }
+      console.warn('Turnstile Siteverify returned an HTTP error', { status: result.status, providerCodes })
+      return { ok: false, reason: providerCodes.length ? providerCodes.join(',') : `provider_http_${result.status}` }
     }
 
     const payload = await result.json() as {
