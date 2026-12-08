@@ -97,14 +97,14 @@ async function verifyTurnstile(
   secret: string,
   failClosedWhenUnconfigured = false,
   expectedHostname = '',
-) {
+): Promise<{ ok: boolean; reason?: string }> {
   // Keep the personal portfolio's existing optional-secret behavior, but require
   // the TOKI booking secret. Any configured secret is always verified strictly.
   if (!secret) {
     if (failClosedWhenUnconfigured) {
       console.error('Turnstile verification secret is not configured', { expectedAction })
     }
-    return !failClosedWhenUnconfigured
+    return { ok: !failClosedWhenUnconfigured, reason: 'missing_secret' }
   }
   if (!token || token.length > 2048 || !expectedHostname) {
     console.warn('Turnstile verification blocked before provider call', {
@@ -113,7 +113,7 @@ async function verifyTurnstile(
       hostnameConfigured: Boolean(expectedHostname),
       expectedAction,
     })
-    return false
+    return { ok: false, reason: !token ? 'missing_token' : !expectedHostname ? 'unallowed_origin' : 'invalid_token_length' }
   }
 
   const body = new URLSearchParams({ secret, response: token })
@@ -127,7 +127,7 @@ async function verifyTurnstile(
     })
     if (!result.ok) {
       console.warn('Turnstile Siteverify returned an HTTP error', { status: result.status })
-      return false
+      return { ok: false, reason: `provider_http_${result.status}` }
     }
 
     const payload = await result.json() as {
@@ -150,13 +150,21 @@ async function verifyTurnstile(
         hostnameMatches,
         actionMatches,
       })
+      const reason = errorCodes.length
+        ? errorCodes.join(',')
+        : !hostnameMatches
+          ? `hostname_mismatch`
+          : !actionMatches
+            ? `action_mismatch`
+            : 'rejected'
+      return { ok: false, reason }
     }
-    return payload.success === true && hostnameMatches && actionMatches
+    return { ok: true }
   } catch (error) {
     console.warn('Turnstile Siteverify request failed', {
       reason: error instanceof Error ? error.name : 'unknown',
     })
-    return false
+    return { ok: false, reason: 'provider_unreachable' }
   } finally {
     clearTimeout(timeout)
   }
@@ -343,7 +351,10 @@ Deno.serve(async (request) => {
         : 'toki_booking'
     const isTokiBooking = kind === 'toki_booking'
     const secret = isTokiBooking ? TOKI_TURNSTILE_SECRET : TURNSTILE_SECRET
-    if (!(await verifyTurnstile(token, expectedAction, secret, isTokiBooking, hostnameForOrigin(origin)))) return response({ ok: false, message: 'Human verification failed. Please retry the challenge.' }, 400, origin)
+    const verification = await verifyTurnstile(token, expectedAction, secret, isTokiBooking, hostnameForOrigin(origin))
+    if (!verification.ok) {
+      return response({ ok: false, message: `Human verification failed (${verification.reason ?? 'rejected'}). Please reload and retry the challenge.` }, 400, origin)
+    }
   }
 
   // Charge the normal per-operation quota only after successful human verification.
