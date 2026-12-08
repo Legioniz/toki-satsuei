@@ -663,16 +663,11 @@ const preferredTime=form?.querySelector('input[name="preferred_time"]');
 const alternateDate=form?.querySelector('input[name="alternate_date"]');
 const submitLabel=bookingButton?.innerHTML||"Send booking request ↗";
 const turnstileContainer=form?.querySelector("#toki-turnstile");
-const turnstileTriggerBtn=form?.querySelector("#toki-turnstile-trigger");
 let turnstileWidgetId=null;
 let turnstileTokenCache="";
 let turnstilePollTimer=0;
 function handleTurnstileError(errorCode){
   turnstileTokenCache="";
-  if(turnstileTriggerBtn){
-    turnstileTriggerBtn.disabled=false;
-    turnstileTriggerBtn.textContent="Verification failed — reload page";
-  }
   updateBookingStatus(
     "Human verification is unavailable (Cloudflare code "+String(errorCode||"unknown")+"). Please reload or contact us through our official page.",
     "error"
@@ -693,33 +688,16 @@ function mountTurnstile(){
     action:"toki_booking",
     theme:"light",
     size:"flexible",
-    execution:"execute",
-    retry:"never",
-    "refresh-expired":"never",
+    retry:"auto",
+    "refresh-expired":"auto",
     "callback":token=>{
       turnstileTokenCache=token||"";
-      turnstileContainer.dataset.verified="true";
-      if(turnstileTriggerBtn){
-        turnstileTriggerBtn.disabled=true;
-        turnstileTriggerBtn.textContent="Verified";
-      }
     },
     "error-callback":handleTurnstileError,
     "expired-callback":()=>updateBookingStatus("Human verification expired. Please complete the challenge again before submitting.","error"),
     "timeout-callback":()=>updateBookingStatus("Human verification timed out. Please complete the challenge again.","error")
   });
 }
-turnstileTriggerBtn?.addEventListener("click",()=>{
-  if(turnstileContainer?.dataset.verified==="true")return;
-  if(turnstileWidgetId===null&&window.turnstile?.render)mountTurnstile();
-  if(turnstileWidgetId!==null&&typeof window.turnstile?.execute==="function"){
-    turnstileTriggerBtn.disabled=true;
-    turnstileTriggerBtn.textContent="Verifying…";
-    window.turnstile.execute(turnstileWidgetId);
-  }else{
-    updateBookingStatus("Human verification is still loading. Please wait a moment and click again.","error");
-  }
-});
 // The Turnstile script is loaded with async/defer. Use the load event rather than
 // turnstile.ready(), which Cloudflare rejects when those script attributes are present.
 if(document.readyState==="complete")mountTurnstile();
@@ -1088,6 +1066,7 @@ form?.addEventListener("submit",async event=>{
     const message=error instanceof Error?error.message:"The booking service could not be reached. Please try again or contact us through Facebook or Instagram.";
     updateBookingStatus(message+" Your entries are still here; you can retry or message our official page.","error");
   }finally{
+    resetTurnstile();
     form.dataset.submitting="false";
     bookingButton.disabled=false;
     bookingButton.innerHTML=submitLabel;
