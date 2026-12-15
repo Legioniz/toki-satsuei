@@ -404,7 +404,7 @@ jobs:
         run: python tests/toki-live-site-security-qa.py
 
       - name: Ensure the Cloudflare Pages security mirror exists
-        if: steps.production_freshness.outputs.is_current == 'true'
+        if: false # Cloudflare mirror changes are paused; preserve its existing state.
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -438,7 +438,7 @@ jobs:
           jq -e '.success == true and .result.name == "toki-satsuei"' "$body" >/dev/null
 
       - name: Deploy secured Cloudflare Pages mirror
-        if: steps.production_freshness.outputs.is_current == 'true'
+        if: false # Cloudflare mirror changes are paused; preserve its existing state.
         uses: cloudflare/wrangler-action@v4.1.3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -448,7 +448,7 @@ jobs:
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Verify Cloudflare mirror security headers and fingerprinted resources
-        if: steps.production_freshness.outputs.is_current == 'true'
+        if: false # Cloudflare mirror changes are paused; preserve its existing state.
         env:
           TOKI_SITE_URL: 'https://toki-satsuei.pages.dev/'
           TOKI_REQUIRE_SECURITY_HEADERS: '1'
