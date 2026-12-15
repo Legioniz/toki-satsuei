@@ -943,6 +943,10 @@
     document.addEventListener("focusout", () => {
       window.requestAnimationFrame(() => {
         if (headerElements.some(header => header.matches(":focus-within"))) return;
+        // The skip link is the first keyboard stop and intentionally sits
+        // outside the masthead. Keep the masthead exposed until focus moves
+        // past that link so the next Tab can enter its navigation controls.
+        if (document.activeElement?.matches(".skip-link")) return;
         keyboardNavigationActive = false;
         updateHeaderVisibility();
       });
