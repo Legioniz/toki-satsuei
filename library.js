@@ -121,7 +121,6 @@ function addImageFallback(image,container){
 function makeAlbumCard(category,album){
   const button=element("button","album-card");
   button.type="button";
-  button.setAttribute("aria-label",album.title+" "+countWords(album.media.length,"item","items")+" — "+category.title+" album");
   const wrap=element("span","album-cover-wrap");
   const cover=element("span","album-cover");
   const visual=album.media.find(item=>item.type==="image")||album.media[0];
