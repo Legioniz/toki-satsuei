@@ -383,7 +383,7 @@ def main():
    credit_link=credit.locator("a")
    assert credit_link.inner_text()=="Aurora Reverie ↗" and credit_link.get_attribute("href")=="https://www.facebook.com/share/1T4NAfqwo8/", "Aurora Reverie Facebook link is incorrect"
    assert credit_link.get_attribute("target")=="_blank" and "noopener" in credit_link.get_attribute("rel"), "Cosplayer link must open safely in a new tab"
-   archive.wait_for_function("""() => Array.from(document.querySelectorAll("#album-media-rail img")).slice(0,2).every(image=>image.complete && image.naturalWidth>0 && image.naturalHeight>0)""")
+   archive.wait_for_function("""() => Array.from(document.querySelectorAll("#album-media-rail img")).slice(0,2).every(image=>image.complete && image.naturalWidth>0 && image.naturalHeight>0 && image.style.width.endsWith("px") && image.style.height.endsWith("px"))""")
    def assert_original_image_fits(index:int)->None:
     dimensions=archive.locator("#album-media-rail img").nth(index).evaluate("""image=>{
       const imageRect=image.getBoundingClientRect();
@@ -398,7 +398,7 @@ def main():
    assert_original_image_fits(0)
    assert_original_image_fits(1)
    archive.set_viewport_size({"width":390,"height":844})
-   archive.wait_for_timeout(80)
+   archive.wait_for_function("""() => Array.from(document.querySelectorAll("#album-media-rail img")).slice(0,2).every(image=>image.style.width.endsWith("px") && image.style.height.endsWith("px") && image.getBoundingClientRect().height<=image.closest(".album-frame-media").clientHeight+1)""")
    assert_original_image_fits(0)
    assert_original_image_fits(1)
    archive.set_viewport_size({"width":1440,"height":900})

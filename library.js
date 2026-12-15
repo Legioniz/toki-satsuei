@@ -22,6 +22,8 @@ let activeCategory="all";
 let activeQuery="";
 let activeAlbum=null;
 let albumReturnFocus=null;
+let mediaFitObservers=[];
+let mediaFitFallbacks=[];
 let reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const motionPreference=window.matchMedia("(prefers-reduced-motion: reduce)");
 motionPreference.addEventListener?.("change",event=>{reducedMotion=event.matches;});
@@ -37,6 +39,35 @@ function countWords(count,singular,plural){return count+" "+(count===1?singular:
 function setIntrinsicAspectRatio(media,width,height){
   const naturalWidth=Number(width),naturalHeight=Number(height);
   if(naturalWidth>0&&naturalHeight>0)media.style.aspectRatio=naturalWidth+" / "+naturalHeight;
+}
+function fitMediaToStage(media,stage,width,height){
+  const naturalWidth=Number(width),naturalHeight=Number(height);
+  if(!naturalWidth||!naturalHeight)return;
+  setIntrinsicAspectRatio(media,naturalWidth,naturalHeight);
+  const fit=()=>{
+    const availableWidth=stage.clientWidth,availableHeight=stage.clientHeight;
+    if(!availableWidth||!availableHeight)return;
+    const scale=Math.min(1,availableWidth/naturalWidth,availableHeight/naturalHeight);
+    media.style.width=(naturalWidth*scale)+"px";
+    media.style.height=(naturalHeight*scale)+"px";
+  };
+  fit();
+  if(typeof ResizeObserver==="function"){
+    const observer=new ResizeObserver(fit);
+    observer.observe(stage);
+    mediaFitObservers.push(observer);
+  }else{
+    mediaFitFallbacks.push(fit);
+  }
+}
+function resetMediaFitObservers(){
+  mediaFitObservers.forEach(observer=>observer.disconnect());
+  mediaFitObservers=[];
+  mediaFitFallbacks=[];
+}
+function resizeActiveMedia(){
+  mediaFitFallbacks.forEach(fit=>fit());
+  if(dialog.open)requestAnimationFrame(updateDialogProgress);
 }
 function normalize(value){return String(value||"").toLocaleLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").trim();}
 function safePlay(video){
@@ -289,6 +320,7 @@ function presentAlbumDialog(){
 function openAlbum(category,album,sourceElement=document.activeElement){
   window.TokiSFX?.playShutter();
   albumReturnFocus=sourceElement instanceof HTMLElement?sourceElement:(document.activeElement instanceof HTMLElement?document.activeElement:null);
+  resetMediaFitObservers();
   activeAlbum={category,album};
   dialogTitle.textContent=album.title;
   dialogCategory.textContent=category.title;
@@ -313,7 +345,7 @@ function openAlbum(category,album,sourceElement=document.activeElement){
     if(item.type==="video"){
       const video=element("video");
       video.src=item.src;video.controls=true;video.preload="metadata";video.playsInline=true;
-      video.addEventListener("loadedmetadata",()=>setIntrinsicAspectRatio(video,video.videoWidth,video.videoHeight),{once:true});
+      video.addEventListener("loadedmetadata",()=>fitMediaToStage(video,stage,video.videoWidth,video.videoHeight),{once:true});
       video.setAttribute("aria-label",item.title||"Video "+(index+1));
       stage.append(video);
     }else{
@@ -321,7 +353,7 @@ function openAlbum(category,album,sourceElement=document.activeElement){
       image.draggable=false;
       image.src=item.src;image.alt=item.alt||item.title||"TOKI SATSUEI photograph";
       image.loading=index<2?"eager":"lazy";image.decoding="async";
-      image.addEventListener("load",()=>setIntrinsicAspectRatio(image,image.naturalWidth,image.naturalHeight),{once:true});
+      image.addEventListener("load",()=>fitMediaToStage(image,stage,image.naturalWidth,image.naturalHeight),{once:true});
       addImageFallback(image,stage);
       stage.append(image);
     }
@@ -367,6 +399,7 @@ closeDialog.addEventListener("click",closeAlbum);
 dialog.addEventListener("cancel",event=>{event.preventDefault();closeAlbum();});
 dialog.addEventListener("close",()=>{
   mediaRail.querySelectorAll("video").forEach(video=>{video.pause();video.currentTime=0;});
+  resetMediaFitObservers();
   dialog.classList.remove("is-opening");
   activeAlbum=null;
   if(albumReturnFocus?.isConnected)albumReturnFocus.focus({preventScroll:true});
@@ -426,8 +459,8 @@ async function loadArchive(){
     showEmpty("The archive is temporarily unavailable.","","Please return later, or browse the selected practice frames on the homepage.");
   }
 }
-window.addEventListener("resize",()=>{if(dialog.open)requestAnimationFrame(updateDialogProgress);},{passive:true});
-window.addEventListener("orientationchange",()=>{if(dialog.open)requestAnimationFrame(updateDialogProgress);},{passive:true});
+window.addEventListener("resize",resizeActiveMedia,{passive:true});
+window.addEventListener("orientationchange",resizeActiveMedia,{passive:true});
 loadArchive();
 
 if(hasViewTransitions&&document.documentElement){
