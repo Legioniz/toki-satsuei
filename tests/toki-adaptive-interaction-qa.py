@@ -5,15 +5,24 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from pathlib import Path
+from urllib.parse import quote
 import json
 from playwright.sync_api import sync_playwright
 
 PUBLIC=Path(__file__).resolve().parents[1]
 TEST_IMAGE="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
+def svg_test_image(width:int,height:int)->str:
+ svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}"><rect width="{width}" height="{height}" fill="#252525"/></svg>'
+ return "data:image/svg+xml;charset=utf-8,"+quote(svg,safe="")
+LANDSCAPE_TEST_IMAGE=svg_test_image(1200,800)
+PORTRAIT_TEST_IMAGE=svg_test_image(800,1200)
 FIXTURE={"schema_version":2,"brand":"TOKI SATSUEI","categories":[{
  "id":"cosplay","title":"Cosplay","description":"Character portraits and costume details.","code":"01","image_count":3,"video_count":0,"media_count":3,
- "albums":[{"id":"adaptive-check","title":"Adaptive interaction test album","description":"A multi-frame album used to validate keyboard browsing.",
- "media":[{"type":"image","src":TEST_IMAGE,"title":f"Frame {i}","alt":f"Test frame {i}"} for i in range(1,4)]}]
+ "albums":[{"id":"cosplay-aurora-reverie","title":"Aurora Reverie","description":"A test album for original image proportions and cosplayer attribution.",
+ "media":[
+  {"type":"image","src":LANDSCAPE_TEST_IMAGE,"title":"Landscape frame","alt":"Landscape test frame"},
+  {"type":"image","src":PORTRAIT_TEST_IMAGE,"title":"Portrait frame","alt":"Portrait test frame"},
+  {"type":"image","src":TEST_IMAGE,"title":"Square frame","alt":"Square test frame"}]}]
 }]}
 
 def main():
@@ -358,6 +367,7 @@ def main():
    archive.route("**/media-library.json*",lambda route:route.fulfill(status=200,content_type="application/json",body=json.dumps(FIXTURE)))
    archive.goto(base+"/library.html",wait_until="domcontentloaded")
    archive.wait_for_selector(".album-card")
+   assert archive.locator("#archive-static-note").count()==0, "Obsolete archive preparation note is still present"
    archive.wait_for_function("() => document.querySelector('.album-card')?.classList.contains('motion-item')")
    assert archive.locator(".album-card.motion-item").count() >= 1, "Archive cards were not enrolled in shared motion"
    card=archive.locator(".album-card").first;card.click()
@@ -368,6 +378,30 @@ def main():
     timeout=1500
    )
    assert album_dialog.evaluate("(el)=>el.open"),"Album dialog did not open"
+   credit=archive.locator("#album-dialog-credits")
+   assert credit.is_visible(), "Aurora Reverie cosplayer credit should be visible in its album viewer"
+   credit_link=credit.locator("a")
+   assert credit_link.inner_text()=="Aurora Reverie ↗" and credit_link.get_attribute("href")=="https://www.facebook.com/share/1T4NAfqwo8/", "Aurora Reverie Facebook link is incorrect"
+   assert credit_link.get_attribute("target")=="_blank" and "noopener" in credit_link.get_attribute("rel"), "Cosplayer link must open safely in a new tab"
+   archive.wait_for_function("""() => Array.from(document.querySelectorAll("#album-media-rail img")).slice(0,2).every(image=>image.complete && image.naturalWidth>0 && image.naturalHeight>0)""")
+   def assert_original_image_fits(index:int)->None:
+    dimensions=archive.locator("#album-media-rail img").nth(index).evaluate("""image=>{
+      const imageRect=image.getBoundingClientRect();
+      const stageRect=image.closest(".album-frame-media").getBoundingClientRect();
+      return {naturalWidth:image.naturalWidth,naturalHeight:image.naturalHeight,width:imageRect.width,height:imageRect.height,stageWidth:stageRect.width,stageHeight:stageRect.height,objectFit:getComputedStyle(image).objectFit};
+    }""")
+    naturalRatio=dimensions["naturalWidth"]/dimensions["naturalHeight"]
+    renderedRatio=dimensions["width"]/dimensions["height"]
+    assert abs(naturalRatio-renderedRatio)<0.015, f"Original image aspect ratio was changed: {dimensions}"
+    assert dimensions["width"]<=dimensions["stageWidth"]+1 and dimensions["height"]<=dimensions["stageHeight"]+1, f"Original image exceeds the available viewer area: {dimensions}"
+    assert dimensions["objectFit"]=="contain", f"Viewer must preserve the complete original image: {dimensions}"
+   assert_original_image_fits(0)
+   assert_original_image_fits(1)
+   archive.set_viewport_size({"width":390,"height":844})
+   archive.wait_for_timeout(80)
+   assert_original_image_fits(0)
+   assert_original_image_fits(1)
+   archive.set_viewport_size({"width":1440,"height":900})
    archive.keyboard.press("End")
    archive.wait_for_function("() => document.querySelector('#album-dialog-position').textContent==='03 / 03'")
    archive.keyboard.press("Home")

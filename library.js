@@ -10,6 +10,7 @@ const dialog=document.querySelector("#album-dialog");
 const dialogTitle=document.querySelector("#album-dialog-title");
 const dialogCategory=document.querySelector("#album-dialog-category");
 const dialogDescription=document.querySelector("#album-dialog-description");
+const dialogCredits=document.querySelector("#album-dialog-credits");
 const dialogCount=document.querySelector("#album-dialog-count");
 const dialogPosition=document.querySelector("#album-dialog-position");
 const albumProgressBar=document.querySelector("#album-progress-bar");
@@ -33,6 +34,10 @@ function element(tag,className,text){
   return node;
 }
 function countWords(count,singular,plural){return count+" "+(count===1?singular:plural);}
+function setIntrinsicAspectRatio(media,width,height){
+  const naturalWidth=Number(width),naturalHeight=Number(height);
+  if(naturalWidth>0&&naturalHeight>0)media.style.aspectRatio=naturalWidth+" / "+naturalHeight;
+}
 function normalize(value){return String(value||"").toLocaleLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").trim();}
 function safePlay(video){
   const promise=video.play();
@@ -288,6 +293,18 @@ function openAlbum(category,album,sourceElement=document.activeElement){
   dialogTitle.textContent=album.title;
   dialogCategory.textContent=category.title;
   dialogDescription.textContent=album.description||"A collection from the TOKI SATSUEI archive.";
+  dialogCredits.replaceChildren();
+  dialogCredits.hidden=true;
+  if(category.id==="cosplay"&&(album.id==="cosplay-aurora-reverie"||normalize(album.title)==="aurora reverie")){
+    const creditLabel=element("span","album-dialog-credit-label","Cosplayer:");
+    const creditLink=element("a","album-dialog-credit-link","Aurora Reverie ↗");
+    creditLink.href="https://www.facebook.com/share/1T4NAfqwo8/";
+    creditLink.target="_blank";
+    creditLink.rel="noopener noreferrer";
+    creditLink.setAttribute("aria-label","Open Aurora Reverie’s Facebook link in a new tab");
+    dialogCredits.append(creditLabel,creditLink);
+    dialogCredits.hidden=false;
+  }
   dialogCount.textContent=countWords(album.media.length,"item","items");
   mediaRail.replaceChildren();
   album.media.forEach((item,index)=>{
@@ -296,6 +313,7 @@ function openAlbum(category,album,sourceElement=document.activeElement){
     if(item.type==="video"){
       const video=element("video");
       video.src=item.src;video.controls=true;video.preload="metadata";video.playsInline=true;
+      video.addEventListener("loadedmetadata",()=>setIntrinsicAspectRatio(video,video.videoWidth,video.videoHeight),{once:true});
       video.setAttribute("aria-label",item.title||"Video "+(index+1));
       stage.append(video);
     }else{
@@ -303,6 +321,7 @@ function openAlbum(category,album,sourceElement=document.activeElement){
       image.draggable=false;
       image.src=item.src;image.alt=item.alt||item.title||"TOKI SATSUEI photograph";
       image.loading=index<2?"eager":"lazy";image.decoding="async";
+      image.addEventListener("load",()=>setIntrinsicAspectRatio(image,image.naturalWidth,image.naturalHeight),{once:true});
       addImageFallback(image,stage);
       stage.append(image);
     }
